@@ -43,12 +43,14 @@ export default function App() {
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: '#F4F3EF',
+                backgroundColor: '#090B10',
+                maxWidth: '100%',
+                overflowX: 'clip',
               }}
             >
               <Navbar />
               <CartDrawer />
-              <main style={{ flex: 1 }}>
+              <main style={{ flex: 1, backgroundColor: '#F4F3EF' }}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/product/:id" element={<ProductDetailPage />} />

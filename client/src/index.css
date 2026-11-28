@@ -26,11 +26,16 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #090b10;
 }
 
 body {
   margin: 0;
-  background-color: var(--warm-stone);
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #090b10;
   color: var(--ink-black);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-wrap: break-word;
@@ -69,7 +74,13 @@ img {
   width: 100%;
   max-width: 1280px;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: 12px;
+}
+
+@media (min-width: 640px) {
+  .page-container {
+    padding-inline: 24px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -103,23 +114,115 @@ img {
   line-height: 1.3;
 }
 
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  gap: 8px;
+}
+
+.navbar-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #ffffff;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.navbar-logo-svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
 .brand-wordmark {
   font-family: 'Syne', sans-serif;
   font-weight: 800;
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.navbar-icon-btn {
+  width: 38px;
+  height: 38px;
+  min-block-size: 38px;
+  padding: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.navbar-bag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  min-block-size: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 .bag-label {
   display: none;
 }
 
-@media (min-width: 420px) {
+@media (min-width: 640px) {
+  .navbar-inner {
+    min-height: 68px;
+    gap: 16px;
+  }
+
+  .navbar-brand-lockup {
+    gap: 12px;
+  }
+
+  .navbar-logo-svg {
+    width: 40px;
+    height: 40px;
+  }
+
   .brand-wordmark {
     font-size: 19px;
     letter-spacing: 0.14em;
+  }
+
+  .navbar-actions {
+    gap: 10px;
+  }
+
+  .navbar-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-bag-btn {
+    gap: 9px;
+    height: 40px;
+    padding: 0 16px;
   }
 
   .bag-label {

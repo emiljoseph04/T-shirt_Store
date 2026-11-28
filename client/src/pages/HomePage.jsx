@@ -160,7 +160,7 @@ export default function HomePage() {
         />
 
         <div className="page-container" style={{ position: 'relative', zIndex: 1 }}>
-          <Row gutter={[36, 40]} align="middle">
+          <Row gutter={[{ xs: 14, sm: 24, md: 36 }, { xs: 28, md: 40 }]} align="middle">
             {/* Left Column: Editorial Typography & Dual CTAs */}
             <Col xs={24} lg={13}>
               <motion.div
@@ -173,16 +173,17 @@ export default function HomePage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    padding: '6px 14px',
+                    padding: '6px 12px',
                     borderRadius: '999px',
                     backgroundColor: 'rgba(204, 255, 0, 0.14)',
                     border: '1px solid rgba(204, 255, 0, 0.45)',
                     color: '#CCFF00',
-                    fontSize: '12px',
+                    fontSize: 'clamp(10px, 2.6vw, 12px)',
                     fontWeight: 800,
-                    letterSpacing: '0.09em',
+                    letterSpacing: '0.07em',
                     textTransform: 'uppercase',
-                    marginBottom: '22px',
+                    marginBottom: '20px',
+                    maxWidth: '100%',
                   }}
                 >
                   <ThunderboltOutlined /> Drop 01 • Men&apos;s Heavyweight Streetwear
@@ -192,10 +193,10 @@ export default function HomePage() {
                   level={1}
                   style={{
                     color: '#FFFFFF',
-                    fontSize: 'clamp(2.35rem, 5.4vw, 4.15rem)',
-                    lineHeight: 0.98,
+                    fontSize: 'clamp(1.85rem, 6vw, 4.15rem)',
+                    lineHeight: 1.02,
                     marginTop: 0,
-                    marginBottom: '20px',
+                    marginBottom: '18px',
                     letterSpacing: '-0.03em',
                     fontWeight: 800,
                   }}
@@ -303,17 +304,23 @@ export default function HomePage() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                style={{ position: 'relative', maxWidth: '460px', marginInline: 'auto' }}
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  maxWidth: '460px',
+                  marginInline: 'auto',
+                  padding: '8px',
+                }}
               >
                 {/* Floating Geometric Backdrop Shape */}
                 <div
                   aria-hidden="true"
                   style={{
                     position: 'absolute',
-                    inset: '-14px',
-                    borderRadius: '34px',
+                    inset: '2px',
+                    borderRadius: '32px',
                     border: '1px solid rgba(54, 92, 245, 0.45)',
-                    transform: 'rotate(-2.5deg)',
+                    transform: 'rotate(-1.8deg)',
                     pointerEvents: 'none',
                   }}
                 />
@@ -322,9 +329,9 @@ export default function HomePage() {
                   style={{
                     position: 'absolute',
                     top: '18px',
-                    right: '-14px',
-                    width: '84px',
-                    height: '84px',
+                    right: '0px',
+                    width: '72px',
+                    height: '72px',
                     borderRadius: '20px',
                     backgroundColor: '#CCFF00',
                     opacity: 0.16,
@@ -382,37 +389,46 @@ export default function HomePage() {
                   <div
                     style={{
                       position: 'absolute',
-                      top: '18px',
-                      left: '18px',
-                      backgroundColor: '#CCFF00',
-                      color: '#0B0B0D',
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      letterSpacing: '0.07em',
+                      top: '14px',
+                      left: '14px',
+                      right: '14px',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '8px',
+                      pointerEvents: 'none',
                     }}
                   >
-                    240 GSM COTTON
-                  </div>
+                    <span
+                      style={{
+                        backgroundColor: '#CCFF00',
+                        color: '#0B0B0D',
+                        padding: '5px 11px',
+                        borderRadius: '999px',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        letterSpacing: '0.07em',
+                      }}
+                    >
+                      240 GSM COTTON
+                    </span>
 
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '18px',
-                      right: '18px',
-                      backgroundColor: 'rgba(11, 11, 13, 0.78)',
-                      backdropFilter: 'blur(10px)',
-                      border: '1px solid rgba(255,255,255,0.16)',
-                      color: '#FFFFFF',
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      letterSpacing: '0.06em',
-                    }}
-                  >
-                    BOXY FIT
+                    <span
+                      style={{
+                        backgroundColor: 'rgba(11, 11, 13, 0.78)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255,255,255,0.16)',
+                        color: '#FFFFFF',
+                        padding: '5px 11px',
+                        borderRadius: '999px',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        letterSpacing: '0.06em',
+                      }}
+                    >
+                      BOXY FIT
+                    </span>
                   </div>
 
                   <div

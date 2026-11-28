@@ -119,36 +119,15 @@ export default function Navbar() {
 
       {/* Floating Glassmorphic Main Navbar */}
       <header className="glass-navbar">
-        <div
-          className="page-container"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            minHeight: '68px',
-            gap: '16px',
-          }}
-        >
+        <div className="page-container navbar-inner">
           {/* Left: Editorial Brand Lockup */}
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '12px',
-              textDecoration: 'none',
-              color: '#FFFFFF',
-              flexShrink: 0,
-            }}
-          >
+          <Link to="/" className="navbar-brand-lockup">
             {/* Geometric RT Monogram Badge */}
             <svg
-              width="36"
-              height="36"
+              className="navbar-logo-svg"
               viewBox="0 0 36 36"
               fill="none"
               aria-hidden="true"
-              style={{ flexShrink: 0 }}
             >
               <rect
                 x="1"
@@ -179,7 +158,7 @@ export default function Navbar() {
               <circle cx="29" cy="7" r="2.5" fill="#CCFF00" />
             </svg>
 
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05, minWidth: 0 }}>
               <span className="brand-wordmark">
                 RAWTHREAD
               </span>
@@ -187,7 +166,7 @@ export default function Navbar() {
                 style={{
                   fontSize: '9px',
                   fontWeight: 700,
-                  letterSpacing: '0.22em',
+                  letterSpacing: '0.18em',
                   color: 'rgba(255, 255, 255, 0.52)',
                   marginTop: '3px',
                 }}
@@ -213,27 +192,16 @@ export default function Navbar() {
           </nav>
 
           {/* Right: Quick Search + BAG Pill + Mobile Hamburger */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          <div className="navbar-actions">
             <motion.button
               type="button"
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search t-shirts"
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '999px',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                color: '#FFFFFF',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
+              className="navbar-icon-btn"
             >
-              <SearchOutlined style={{ fontSize: '17px' }} />
+              <SearchOutlined style={{ fontSize: '16px' }} />
             </motion.button>
 
             <motion.button
@@ -243,15 +211,8 @@ export default function Navbar() {
               onClick={openDrawer}
               aria-label={`Open shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
               aria-current={isCartPage ? 'page' : undefined}
+              className="navbar-bag-btn"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '9px',
-                height: '40px',
-                padding: '0 16px',
-                borderRadius: '999px',
-                cursor: 'pointer',
-                color: '#FFFFFF',
                 backgroundColor: isCartPage
                   ? 'rgba(54, 92, 245, 0.3)'
                   : 'rgba(255, 255, 255, 0.08)',
@@ -260,7 +221,7 @@ export default function Navbar() {
                   : '1px solid rgba(255, 255, 255, 0.16)',
               }}
             >
-              <ShoppingOutlined style={{ fontSize: '17px', color: '#FFFFFF' }} />
+              <ShoppingOutlined style={{ fontSize: '16px', color: '#FFFFFF' }} />
               <span className="bag-label" style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.08em' }}>
                 BAG
               </span>
@@ -278,19 +239,10 @@ export default function Navbar() {
 
             <Button
               type="text"
-              className="navbar-mobile-trigger"
-              icon={<MenuOutlined style={{ fontSize: '20px', color: '#FFFFFF' }} />}
+              className="navbar-mobile-trigger navbar-icon-btn"
+              icon={<MenuOutlined style={{ fontSize: '18px', color: '#FFFFFF' }} />}
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open mobile navigation menu"
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '999px',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
             />
           </div>
         </div>
