@@ -1,6 +1,8 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import Admin from '../models/Admin.js';
+import { ensureAdminExists } from '../config/db.js';
 
 const router = express.Router();
 
@@ -13,35 +15,34 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
-    const adminEmail = process.env.ADMIN_EMAIL;
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    const normalizedEmail = email.trim().toLowerCase();
+    let admin = await Admin.findOne({ email: normalizedEmail });
 
-    if (!adminEmail || !adminPassword) {
-      return res.status(500).json({ message: 'Admin credentials not configured on server' });
+    if (
+      !admin &&
+      process.env.ADMIN_EMAIL?.trim().toLowerCase() === normalizedEmail
+    ) {
+      admin = await ensureAdminExists();
     }
 
-    const emailMatches = email.trim().toLowerCase() === adminEmail.trim().toLowerCase();
-    let passwordMatches = false;
-
-    if (adminPassword.startsWith('$2a$') || adminPassword.startsWith('$2b$')) {
-      passwordMatches = await bcrypt.compare(password, adminPassword);
-    } else {
-      passwordMatches = password === adminPassword;
+    if (!admin) {
+      return res.status(401).json({ message: 'Invalid admin email or password' });
     }
 
-    if (!emailMatches || !passwordMatches) {
+    const passwordMatches = await bcrypt.compare(password, admin.password);
+    if (!passwordMatches) {
       return res.status(401).json({ message: 'Invalid admin email or password' });
     }
 
     const token = jwt.sign(
-      { email: adminEmail, role: 'admin' },
+      { id: admin._id, email: admin.email, role: admin.role || 'admin' },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
     res.json({
       token,
-      admin: { email: adminEmail },
+      admin: { email: admin.email },
     });
   } catch (error) {
     console.error('Admin login error:', error);
