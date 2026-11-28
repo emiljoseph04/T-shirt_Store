@@ -1,6 +1,32 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export function normalizeApiBaseUrl(rawValue) {
+  const fallback = 'http://localhost:5000/api';
+  if (!rawValue || typeof rawValue !== 'string') {
+    return fallback;
+  }
+
+  let cleaned = rawValue.trim().replace(/^['"]|['"]$/g, '').trim();
+
+  // Recover plain URL if pasted as a Markdown link: [label](https://...)
+  const mdLinkMatch = cleaned.match(/^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)$/i);
+  if (mdLinkMatch) {
+    cleaned = mdLinkMatch[1];
+  }
+
+  cleaned = cleaned.replace(/\/+$/, '');
+  if (!cleaned) {
+    return fallback;
+  }
+
+  if (!/^https?:\/\//i.test(cleaned)) {
+    return fallback;
+  }
+
+  return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,

@@ -1,6 +1,9 @@
-const BACKEND_ORIGIN = (
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-).replace(/\/api\/?$/, '');
+import { normalizeApiBaseUrl } from '../api/axios';
+
+const BACKEND_ORIGIN = normalizeApiBaseUrl(import.meta.env.VITE_API_URL).replace(
+  /\/api\/?$/,
+  ''
+);
 
 export const PLACEHOLDER_IMAGE = '/tee-placeholder.svg';
 
@@ -43,4 +46,3 @@ export function resolveImageUrl(src) {
 
   return `${BACKEND_ORIGIN}/${trimmed}`;
 }
-
