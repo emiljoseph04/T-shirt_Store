@@ -23,7 +23,7 @@ function ProtectedAdminRoute({ children }) {
 
 const streetwearTheme = {
   token: {
-    colorPrimary: '#365CF5',
+    colorPrimary: '#09090B',
     colorBgLayout: '#F4F3EF',
     colorBgContainer: '#FFFFFF',
     colorTextBase: '#151515',
@@ -43,7 +43,7 @@ export default function App() {
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: '#090B10',
+                backgroundColor: '#09090B',
                 maxWidth: '100%',
                 overflowX: 'clip',
               }}

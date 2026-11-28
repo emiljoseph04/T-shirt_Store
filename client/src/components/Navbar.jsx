@@ -35,7 +35,6 @@ export default function Navbar() {
   const [catalog, setCatalog] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
 
-  // Load products when command search opens
   useEffect(() => {
     if (!searchOpen || catalog.length > 0) return;
     let active = true;
@@ -47,7 +46,7 @@ export default function Navbar() {
           setCatalog(data);
         }
       } catch {
-        // Ignore silent fetch error in search modal
+        // Silent fallback in search modal
       } finally {
         if (active) setLoadingCatalog(false);
       }
@@ -58,7 +57,6 @@ export default function Navbar() {
     };
   }, [searchOpen, catalog.length]);
 
-  // Support Ctrl+K / Cmd+K shortcut for quick search
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -109,21 +107,20 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Slim Top Announcement Strip */}
+      {/* Single-Line Top Announcement Bar */}
       <div className="announcement-strip" role="region" aria-label="Store announcement">
         <span>
-          <span style={{ color: '#CCFF00' }}>DROP 01 LIVE</span>
+          <span style={{ color: '#C8FF00' }}>DROP 01</span>
           {' • '}
-          FREE EXPRESS SHIPPING ON PREPAID UPI ORDERS
+          FREE EXPRESS UPI SHIPPING
         </span>
       </div>
 
       {/* Floating Glassmorphic Main Navbar */}
       <header className="glass-navbar">
         <div className="page-container navbar-inner">
-          {/* Left: Editorial Brand Lockup */}
+          {/* Left: Editorial Brand Lockup (Zero Truncation) */}
           <Link to="/" className="navbar-brand-lockup">
-            {/* Geometric RT Monogram Badge */}
             <svg
               className="navbar-logo-svg"
               viewBox="0 0 36 36"
@@ -136,19 +133,16 @@ export default function Navbar() {
                 width="34"
                 height="34"
                 rx="10"
-                fill="#0B0B0D"
-                stroke="#365CF5"
-                strokeWidth="1.75"
+                fill="#121215"
+                stroke="rgba(255, 255, 255, 0.22)"
+                strokeWidth="1.5"
               />
-              <path
-                d="M7 9H15L18 12.5V27H7V9Z"
-                fill="rgba(54, 92, 245, 0.16)"
-              />
+              <path d="M6 8H15L18 12V28H6V8Z" fill="rgba(200, 255, 0, 0.08)" />
               <text
                 x="18"
                 y="22.5"
                 textAnchor="middle"
-                fill="#FFFFFF"
+                fill="#FAFAFA"
                 fontFamily="Syne, sans-serif"
                 fontWeight="800"
                 fontSize="13.5"
@@ -156,24 +150,12 @@ export default function Navbar() {
               >
                 RT
               </text>
-              <circle cx="29" cy="7" r="2.5" fill="#CCFF00" />
+              <circle cx="29" cy="7" r="2.5" fill="#C8FF00" />
             </svg>
 
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05, minWidth: 0 }}>
-              <span className="brand-wordmark">
-                RAWTHREAD
-              </span>
-              <span
-                style={{
-                  fontSize: '9px',
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  color: 'rgba(255, 255, 255, 0.52)',
-                  marginTop: '3px',
-                }}
-              >
-                EST. 2026
-              </span>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
+              <span className="brand-wordmark">RAWTHREAD</span>
+              <span className="navbar-est-tag">EST. 2026</span>
             </div>
           </Link>
 
@@ -196,13 +178,13 @@ export default function Navbar() {
           <div className="navbar-actions">
             <motion.button
               type="button"
-              whileHover={{ scale: 1.06 }}
+              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search t-shirts"
               className="navbar-icon-btn"
             >
-              <SearchOutlined style={{ fontSize: '16px' }} />
+              <SearchOutlined style={{ fontSize: '15px' }} />
             </motion.button>
 
             <motion.button
@@ -215,22 +197,23 @@ export default function Navbar() {
               className="navbar-bag-btn"
               style={{
                 backgroundColor: isCartPage
-                  ? 'rgba(54, 92, 245, 0.3)'
-                  : 'rgba(255, 255, 255, 0.08)',
+                  ? 'rgba(200, 255, 0, 0.16)'
+                  : 'rgba(255, 255, 255, 0.06)',
                 border: isCartPage
-                  ? '1px solid #365CF5'
-                  : '1px solid rgba(255, 255, 255, 0.16)',
+                  ? '1px solid #C8FF00'
+                  : '1px solid rgba(255, 255, 255, 0.15)',
               }}
             >
-              <ShoppingOutlined style={{ fontSize: '16px', color: '#FFFFFF' }} />
+              <ShoppingOutlined style={{ fontSize: '15px', color: '#FAFAFA' }} />
               <span className="bag-label" style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.08em' }}>
                 BAG
               </span>
               <Badge
                 count={cartCount}
                 showZero
-                color="#365CF5"
+                color="#C8FF00"
                 style={{
+                  color: '#09090B',
                   fontWeight: 800,
                   boxShadow: 'none',
                   fontSize: '11px',
@@ -241,7 +224,7 @@ export default function Navbar() {
             <Button
               type="text"
               className="navbar-mobile-trigger navbar-icon-btn"
-              icon={<MenuOutlined style={{ fontSize: '18px', color: '#FFFFFF' }} />}
+              icon={<MenuOutlined style={{ fontSize: '16px', color: '#FAFAFA' }} />}
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open mobile navigation menu"
             />
@@ -257,27 +240,27 @@ export default function Navbar() {
         width={300}
         styles={{
           header: {
-            backgroundColor: '#0B0B0D',
+            backgroundColor: '#09090B',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            color: '#FFFFFF',
+            color: '#FAFAFA',
           },
           body: {
-            backgroundColor: '#0B0B0D',
-            color: '#FFFFFF',
+            backgroundColor: '#09090B',
+            color: '#FAFAFA',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             padding: '24px 20px',
           },
         }}
-        closeIcon={<span style={{ color: '#FFFFFF', fontSize: '16px' }}>✕</span>}
+        closeIcon={<span style={{ color: '#FAFAFA', fontSize: '16px' }}>✕</span>}
         title={
           <span
             style={{
               fontFamily: "'Syne', sans-serif",
               fontWeight: 800,
               letterSpacing: '0.12em',
-              color: '#FFFFFF',
+              color: '#FAFAFA',
             }}
           >
             RAWTHREAD
@@ -291,11 +274,11 @@ export default function Navbar() {
               type="button"
               onClick={() => handleNavClick(item)}
               style={{
-                background: 'rgba(255, 255, 255, 0.04)',
+                background: '#121215',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 borderRadius: '14px',
                 padding: '14px 16px',
-                color: '#FFFFFF',
+                color: '#FAFAFA',
                 fontSize: '14px',
                 fontWeight: 700,
                 letterSpacing: '0.1em',
@@ -307,7 +290,7 @@ export default function Navbar() {
               }}
             >
               <span>{item.label}</span>
-              <ArrowRightOutlined style={{ color: '#CCFF00', fontSize: '13px' }} />
+              <ArrowRightOutlined style={{ color: '#C8FF00', fontSize: '13px' }} />
             </button>
           ))}
 
@@ -319,11 +302,11 @@ export default function Navbar() {
             }}
             style={{
               marginTop: '8px',
-              background: 'rgba(54, 92, 245, 0.16)',
-              border: '1px solid rgba(54, 92, 245, 0.45)',
+              background: 'rgba(200, 255, 0, 0.1)',
+              border: '1px solid rgba(200, 255, 0, 0.35)',
               borderRadius: '14px',
               padding: '14px 16px',
-              color: '#FFFFFF',
+              color: '#FAFAFA',
               fontSize: '14px',
               fontWeight: 700,
               letterSpacing: '0.06em',
@@ -334,7 +317,7 @@ export default function Navbar() {
               cursor: 'pointer',
             }}
           >
-            <SearchOutlined /> Search Drops
+            <SearchOutlined style={{ color: '#C8FF00' }} /> Search Drops
           </button>
         </div>
 
@@ -348,7 +331,14 @@ export default function Navbar() {
               setMobileMenuOpen(false);
               openDrawer();
             }}
-            style={{ borderRadius: '999px', fontWeight: 700, height: '46px' }}
+            style={{
+              borderRadius: '12px',
+              fontWeight: 800,
+              height: '46px',
+              backgroundColor: '#C8FF00',
+              borderColor: '#C8FF00',
+              color: '#09090B',
+            }}
           >
             Open Bag ({cartCount})
           </Button>
@@ -356,7 +346,7 @@ export default function Navbar() {
             style={{
               display: 'block',
               textAlign: 'center',
-              color: 'rgba(255, 255, 255, 0.5)',
+              color: 'rgba(250, 250, 250, 0.5)',
               fontSize: '11px',
               marginTop: '12px',
             }}
@@ -387,7 +377,7 @@ export default function Navbar() {
           >
             <span
               style={{
-                color: '#CCFF00',
+                color: '#C8FF00',
                 fontSize: '11px',
                 fontWeight: 800,
                 letterSpacing: '0.1em',
@@ -401,15 +391,15 @@ export default function Navbar() {
           <Input
             autoFocus
             size="large"
-            prefix={<SearchOutlined style={{ color: '#8FA8FF' }} />}
+            prefix={<SearchOutlined style={{ color: '#C8FF00' }} />}
             placeholder="Search by tee name, boxy, oversized, graphic..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             allowClear
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.07)',
-              borderColor: 'rgba(255, 255, 255, 0.16)',
-              color: '#FFFFFF',
+              backgroundColor: '#18181B',
+              borderColor: 'rgba(255, 255, 255, 0.14)',
+              color: '#FAFAFA',
               borderRadius: '12px',
               marginBottom: '16px',
             }}
@@ -423,7 +413,7 @@ export default function Navbar() {
             ) : searchResults.length === 0 ? (
               <Empty
                 description={
-                  <span style={{ color: 'rgba(255,255,255,0.6)' }}>
+                  <span style={{ color: 'rgba(250,250,250,0.6)' }}>
                     No T-shirts match &ldquo;{searchQuery}&rdquo;
                   </span>
                 }
@@ -446,8 +436,8 @@ export default function Navbar() {
                       padding: '10px 12px',
                       borderRadius: '14px',
                       border: '1px solid rgba(255, 255, 255, 0.08)',
-                      backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                      color: '#FFFFFF',
+                      backgroundColor: '#121215',
+                      color: '#FAFAFA',
                       textAlign: 'left',
                       cursor: 'pointer',
                     }}
@@ -468,14 +458,14 @@ export default function Navbar() {
                       }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <Text strong style={{ color: '#FFFFFF', display: 'block', fontSize: '14px' }}>
+                      <Text strong style={{ color: '#FAFAFA', display: 'block', fontSize: '14px' }}>
                         {product.title}
                       </Text>
-                      <Text style={{ color: 'rgba(255,255,255,0.58)', fontSize: '12px' }}>
+                      <Text style={{ color: 'rgba(250,250,250,0.58)', fontSize: '12px' }}>
                         {product.category || 'T-Shirt'}
                       </Text>
                     </div>
-                    <Text strong style={{ color: '#CCFF00', fontSize: '15px', flexShrink: 0 }}>
+                    <Text strong style={{ color: '#C8FF00', fontSize: '15px', flexShrink: 0 }}>
                       ₹{Number(product.price).toLocaleString('en-IN')}
                     </Text>
                   </button>
