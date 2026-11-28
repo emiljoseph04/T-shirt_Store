@@ -43,3 +43,4 @@ export function resolveImageUrl(src) {
 
   return `${BACKEND_ORIGIN}/${trimmed}`;
 }
+

@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import Admin from '../models/Admin.js';
 
+const BCRYPT_PREFIX_RE = /^\$2[aby]\$\d{2}\$/;
+
 export const ensureAdminExists = async () => {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
@@ -15,21 +17,24 @@ export const ensureAdminExists = async () => {
   const existing = await Admin.findOne({ email: normalizedEmail });
 
   if (existing) {
+    const isAlreadyHashed = BCRYPT_PREFIX_RE.test(adminPassword);
+    const passwordMatches = isAlreadyHashed
+      ? existing.password === adminPassword
+      : await bcrypt.compare(adminPassword, existing.password);
+
+    if (!passwordMatches) {
+      existing.password = adminPassword;
+      await existing.save();
+      console.log(`Repaired admin password hash in MongoDB: ${existing.email}`);
+    }
+
     return existing;
   }
 
-  const isAlreadyHashed =
-    adminPassword.startsWith('$2a$') ||
-    adminPassword.startsWith('$2b$') ||
-    adminPassword.startsWith('$2y$');
-
-  const hashedPassword = isAlreadyHashed
-    ? adminPassword
-    : await bcrypt.hash(adminPassword, 10);
-
+  // Pass plain-text password so Admin pre('save') hashes it exactly once
   const created = await Admin.create({
     email: normalizedEmail,
-    password: hashedPassword,
+    password: adminPassword,
     role: 'admin',
   });
 
