@@ -25,6 +25,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -140,9 +141,13 @@ export default function ProductDetailPage() {
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={images[selectedImage]}
-                      src={images[selectedImage]}
+                      src={resolveImageUrl(images[selectedImage])}
                       alt={`${product.title} view ${selectedImage + 1}`}
                       fetchPriority="high"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }}
                       initial={{ opacity: 0.5 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0.5 }}
@@ -150,18 +155,11 @@ export default function ProductDetailPage() {
                     />
                   </AnimatePresence>
                 ) : (
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#888',
-                    }}
-                  >
-                    No Image Available
-                  </div>
+                  <img
+                    src={PLACEHOLDER_IMAGE}
+                    alt={product.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
                 )}
 
                 <span
@@ -201,10 +199,14 @@ export default function ProductDetailPage() {
                       aria-label={`View image ${idx + 1} of ${product.title}`}
                     >
                       <img
-                        src={img}
+                        src={resolveImageUrl(img)}
                         alt={`${product.title} thumbnail ${idx + 1}`}
                         loading="lazy"
                         fetchPriority="low"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = PLACEHOLDER_IMAGE;
+                        }}
                       />
                     </button>
                   ))}

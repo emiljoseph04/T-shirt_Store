@@ -27,6 +27,7 @@ import {
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -433,19 +434,21 @@ export default function TrackOrderPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      {item.image && (
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          style={{
-                            width: '46px',
-                            height: '56px',
-                            objectFit: 'cover',
-                            borderRadius: '8px',
-                            flexShrink: 0,
-                          }}
-                        />
-                      )}
+                      <img
+                        src={resolveImageUrl(item.image)}
+                        alt={item.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = PLACEHOLDER_IMAGE;
+                        }}
+                        style={{
+                          width: '46px',
+                          height: '56px',
+                          objectFit: 'cover',
+                          borderRadius: '8px',
+                          flexShrink: 0,
+                        }}
+                      />
                       <div>
                         <Text strong style={{ display: 'block' }}>
                           {item.title}

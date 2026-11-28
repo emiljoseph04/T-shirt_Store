@@ -29,6 +29,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -671,8 +672,12 @@ export default function CheckoutPage() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                       <img
-                        src={item.image || 'https://via.placeholder.com/52x62?text=Tee'}
+                        src={resolveImageUrl(item.image)}
                         alt={item.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = PLACEHOLDER_IMAGE;
+                        }}
                         style={{
                           width: '52px',
                           height: '62px',

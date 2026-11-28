@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Text } = Typography;
 
@@ -452,8 +453,12 @@ export default function Navbar() {
                     }}
                   >
                     <img
-                      src={product.images?.[0] || 'https://via.placeholder.com/52x62?text=Tee'}
+                      src={resolveImageUrl(product.images?.[0])}
                       alt={product.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }}
                       style={{
                         width: '48px',
                         height: '58px',

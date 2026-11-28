@@ -16,6 +16,7 @@ import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -354,9 +355,13 @@ export default function HomePage() {
                 >
                   {heroImage ? (
                     <img
-                      src={heroImage}
+                      src={resolveImageUrl(heroImage)}
                       alt={products[0]?.title || 'Featured Rawthread Heavyweight Tee'}
                       fetchPriority="high"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
@@ -684,34 +689,35 @@ export default function HomePage() {
                             {primaryImage ? (
                               <>
                                 <img
-                                  src={primaryImage}
+                                  src={resolveImageUrl(primaryImage)}
                                   alt={product.title}
                                   className="pro-card-img-primary"
                                   fetchPriority={isFirstVisible ? 'high' : undefined}
                                   loading={isFirstVisible ? undefined : 'lazy'}
+                                  onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = PLACEHOLDER_IMAGE;
+                                  }}
                                 />
                                 {secondaryImage && (
                                   <img
-                                    src={secondaryImage}
+                                    src={resolveImageUrl(secondaryImage)}
                                     alt={`${product.title} alternate angle`}
                                     className="pro-card-img-secondary"
                                     loading="lazy"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                    }}
                                   />
                                 )}
                               </>
                             ) : (
-                              <div
-                                style={{
-                                  width: '100%',
-                                  height: '100%',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  color: '#888',
-                                }}
-                              >
-                                No Image
-                              </div>
+                              <img
+                                src={PLACEHOLDER_IMAGE}
+                                alt={product.title}
+                                className="pro-card-img-primary"
+                                loading="lazy"
+                              />
                             )}
 
                             {/* Top-left Status Pill */}
@@ -1133,13 +1139,15 @@ export default function HomePage() {
                       style={{ textDecoration: 'none', display: 'block' }}
                     >
                       <div className="lookbook-card" style={{ background: frame.bg }}>
-                        {frameImage && (
-                          <img
-                            src={frameImage}
-                            alt={frame.caption}
-                            loading="lazy"
-                          />
-                        )}
+                        <img
+                          src={frameImage ? resolveImageUrl(frameImage) : PLACEHOLDER_IMAGE}
+                          alt={frame.caption}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = PLACEHOLDER_IMAGE;
+                          }}
+                        />
                         <div className="lookbook-overlay">
                           <span
                             style={{

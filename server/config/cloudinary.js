@@ -20,6 +20,9 @@ export const uploadBufferToCloudinary = (buffer, folder = 'tshirt-store') => {
         if (error) {
           return reject(error);
         }
+        if (!result?.secure_url) {
+          return reject(new Error('Cloudinary upload failed to return secure_url'));
+        }
         resolve(result);
       }
     );

@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Text } = Typography;
 
@@ -64,8 +65,12 @@ export default function CartPage() {
                 >
                   <Link to={`/product/${item.productId}`} style={{ flexShrink: 0 }}>
                     <img
-                      src={item.image || 'https://via.placeholder.com/90x110?text=Tee'}
+                      src={resolveImageUrl(item.image)}
                       alt={item.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }}
                       style={{
                         width: '84px',
                         height: '102px',

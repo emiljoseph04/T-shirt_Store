@@ -32,6 +32,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Title, Text } = Typography;
 
@@ -289,8 +290,12 @@ export default function AdminDashboard() {
       render: (images, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <img
-            src={images?.[0] || 'https://via.placeholder.com/56x68?text=Tee'}
+            src={resolveImageUrl(images?.[0])}
             alt={record.title}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = PLACEHOLDER_IMAGE;
+            }}
             style={{ width: '52px', height: '64px', objectFit: 'cover', borderRadius: '6px' }}
           />
           {images?.length > 1 && (
@@ -762,8 +767,12 @@ export default function AdminDashboard() {
                     }}
                   >
                     <img
-                      src={imgUrl}
+                      src={resolveImageUrl(imgUrl)}
                       alt={`Existing product view ${idx + 1}`}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = PLACEHOLDER_IMAGE;
+                      }}
                       style={{
                         width: '84px',
                         height: '102px',

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141620" />
+      <stop offset="60%" stop-color="#0B0B0D" />
+      <stop offset="100%" stop-color="#162463" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <rect x="36" y="36" width="528" height="728" rx="28" stroke="#365CF5" stroke-opacity="0.35" stroke-width="2" />
+  <path
+    d="M190 250L245 220C260 245 280 256 300 256C320 256 340 245 355 220L410 250L455 320L402 356L382 325V535H218V325L198 356L145 320L190 250Z"
+    fill="#181B29"
+    stroke="#365CF5"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <circle cx="430" cy="180" r="8" fill="#CCFF00" />
+  <text x="300" y="615" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="28" letter-spacing="6">RAWTHREAD</text>
+  <text x="300" y="652" text-anchor="middle" fill="#CCFF00" font-family="sans-serif" font-weight="700" font-size="14" letter-spacing="4">240 GSM STREETWEAR</text>
+</svg>

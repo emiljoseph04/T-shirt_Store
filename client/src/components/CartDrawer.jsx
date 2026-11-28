@@ -9,6 +9,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 
 const { Text, Title } = Typography;
 
@@ -144,8 +145,12 @@ export default function CartDrawer() {
                 }}
               >
                 <img
-                  src={item.image || 'https://via.placeholder.com/72x88?text=Tee'}
+                  src={resolveImageUrl(item.image)}
                   alt={item.title}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = PLACEHOLDER_IMAGE;
+                  }}
                   style={{
                     width: '68px',
                     height: '84px',
