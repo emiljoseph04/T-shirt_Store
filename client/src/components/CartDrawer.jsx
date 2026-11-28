@@ -1,0 +1,205 @@
+import { Button, Divider, Drawer, Empty, Space, Typography } from 'antd';
+import {
+  ArrowRightOutlined,
+  DeleteOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  ShoppingOutlined,
+} from '@ant-design/icons';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+
+const { Text, Title } = Typography;
+
+export default function CartDrawer() {
+  const {
+    cartItems,
+    cartTotal,
+    cartCount,
+    drawerOpen,
+    closeDrawer,
+    updateQty,
+    removeFromCart,
+  } = useCart();
+  const navigate = useNavigate();
+
+  const handleGoToCheckout = () => {
+    closeDrawer();
+    navigate('/checkout');
+  };
+
+  const handleGoToCartPage = () => {
+    closeDrawer();
+    navigate('/cart');
+  };
+
+  return (
+    <Drawer
+      title={
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span className="font-display" style={{ fontSize: '18px', fontWeight: 800 }}>
+            YOUR BAG
+          </span>
+          <span
+            style={{
+              backgroundColor: '#365CF5',
+              color: '#FFFFFF',
+              borderRadius: '999px',
+              padding: '2px 9px',
+              fontSize: '12px',
+              fontWeight: 700,
+            }}
+          >
+            {cartCount}
+          </span>
+        </div>
+      }
+      placement="right"
+      open={drawerOpen}
+      onClose={closeDrawer}
+      width={420}
+      styles={{
+        wrapper: { maxWidth: '100vw' },
+        body: { padding: '16px 20px', backgroundColor: '#F4F3EF' },
+        footer: { padding: '16px 20px', backgroundColor: '#FFFFFF', borderTop: '1px solid #E3E1DA' },
+      }}
+      footer={
+        cartItems.length > 0 ? (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <Text type="secondary">Shipping (Prepaid UPI)</Text>
+              <Text strong style={{ color: '#188038' }}>
+                FREE
+              </Text>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <Text strong style={{ fontSize: '16px' }}>
+                Subtotal
+              </Text>
+              <Title level={4} style={{ margin: 0 }}>
+                ₹{cartTotal.toLocaleString('en-IN')}
+              </Title>
+            </div>
+
+            <Space direction="vertical" size={8} style={{ width: '100%' }}>
+              <motion.div whileTap={{ scale: 0.98 }}>
+                <Button
+                  type="primary"
+                  size="large"
+                  block
+                  icon={<ArrowRightOutlined />}
+                  iconPosition="end"
+                  onClick={handleGoToCheckout}
+                  style={{ height: '48px', borderRadius: '12px', fontWeight: 700 }}
+                >
+                  Instant UPI Checkout
+                </Button>
+              </motion.div>
+              <Button block onClick={handleGoToCartPage} style={{ borderRadius: '10px', height: '40px' }}>
+                View Full Cart
+              </Button>
+            </Space>
+          </div>
+        ) : null
+      }
+    >
+      {cartItems.length === 0 ? (
+        <div style={{ paddingTop: '64px', textAlign: 'center' }}>
+          <Empty
+            image={<ShoppingOutlined style={{ fontSize: '48px', color: '#8C8C8C' }} />}
+            description="Your bag is empty. Pick a drop to get started."
+          >
+            <Button
+              type="primary"
+              onClick={() => {
+                closeDrawer();
+                navigate('/');
+              }}
+              style={{ borderRadius: '10px', fontWeight: 600 }}
+            >
+              Browse Drops
+            </Button>
+          </Empty>
+        </div>
+      ) : (
+        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <AnimatePresence initial={false}>
+            {cartItems.map((item) => (
+              <motion.div
+                key={`${item.productId}_${item.size}`}
+                layout
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 24 }}
+                transition={{ duration: 0.22 }}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E3E1DA',
+                  borderRadius: '16px',
+                  padding: '12px',
+                  display: 'flex',
+                  gap: '12px',
+                  alignItems: 'center',
+                }}
+              >
+                <img
+                  src={item.image || 'https://via.placeholder.com/72x88?text=Tee'}
+                  alt={item.title}
+                  style={{
+                    width: '68px',
+                    height: '84px',
+                    objectFit: 'cover',
+                    borderRadius: '10px',
+                    backgroundColor: '#EAE8E1',
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Text strong style={{ display: 'block', fontSize: '14px', lineHeight: 1.3 }}>
+                    {item.title}
+                  </Text>
+                  <Text type="secondary" style={{ fontSize: '12px', display: 'block', margin: '4px 0 8px' }}>
+                    Size <Text strong>{item.size}</Text> • ₹{Number(item.price).toLocaleString('en-IN')}
+                  </Text>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Space size={6}>
+                      <Button
+                        size="small"
+                        icon={<MinusOutlined />}
+                        onClick={() => updateQty(item.productId, item.size, item.quantity - 1)}
+                        aria-label={`Decrease quantity of ${item.title}`}
+                        style={{ borderRadius: '8px' }}
+                      />
+                      <Text strong style={{ minWidth: '20px', textAlign: 'center', display: 'inline-block' }}>
+                        {item.quantity}
+                      </Text>
+                      <Button
+                        size="small"
+                        icon={<PlusOutlined />}
+                        onClick={() => updateQty(item.productId, item.size, item.quantity + 1)}
+                        aria-label={`Increase quantity of ${item.title}`}
+                        style={{ borderRadius: '8px' }}
+                      />
+                    </Space>
+
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<DeleteOutlined />}
+                      onClick={() => removeFromCart(item.productId, item.size)}
+                      aria-label={`Remove ${item.title}`}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          <Divider style={{ marginBlock: '4px', opacity: 0 }} />
+        </Space>
+      )}
+    </Drawer>
+  );
+}
