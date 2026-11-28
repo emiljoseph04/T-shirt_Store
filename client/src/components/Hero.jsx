@@ -1,4 +1,4 @@
-import { Button, Typography } from 'antd';
+import { Typography } from 'antd';
 import { ArrowRightOutlined, SkinOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -27,7 +27,12 @@ export default function Hero({ products = [], scrollToSection }) {
             e.currentTarget.onerror = null;
             e.currentTarget.src = PLACEHOLDER_IMAGE;
           }}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'top center',
+          }}
         />
       ) : (
         <div
@@ -42,7 +47,7 @@ export default function Hero({ products = [], scrollToSection }) {
             textAlign: 'center',
           }}
         >
-          <SkinOutlined style={{ fontSize: isMobile ? '44px' : '68px', color: '#C8FF00', marginBottom: '10px' }} />
+          <SkinOutlined style={{ fontSize: isMobile ? '48px' : '68px', color: '#C8FF00', marginBottom: '10px' }} />
           <Text
             className="font-display"
             style={{ color: '#FAFAFA', fontSize: isMobile ? '18px' : '24px', fontWeight: 800, letterSpacing: '0.08em' }}
@@ -94,7 +99,7 @@ export default function Hero({ products = [], scrollToSection }) {
         </div>
 
         {featured && (
-          <Link to={`/product/${featured._id}`} style={{ flexShrink: 0 }}>
+          <Link to={`/product/${featured._id}`} style={{ flexShrink: 0, textDecoration: 'none' }}>
             <span className="hero-price-chip">
               ₹{Number(featured.price).toLocaleString('en-IN')}
             </span>
@@ -106,9 +111,11 @@ export default function Hero({ products = [], scrollToSection }) {
 
   return (
     <section className="hero-section">
-      {/* Subtle Charcoal + Acid-Lime Ambient Glow */}
-      <div className="hero-glow-primary" aria-hidden="true" />
-      <div className="hero-glow-secondary" aria-hidden="true" />
+      {/* Contained Ambient Glow Layer so section content is never clipped */}
+      <div className="hero-glow-layer" aria-hidden="true">
+        <div className="hero-glow-primary" />
+        <div className="hero-glow-secondary" />
+      </div>
 
       <div className="page-container" style={{ position: 'relative', zIndex: 1, width: '100%' }}>
         <div className="hero-grid">
@@ -119,7 +126,7 @@ export default function Hero({ products = [], scrollToSection }) {
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
             className="hero-left-col"
           >
-            {/* Mobile-only Above-the-Fold Editorial Visual Card */}
+            {/* Mobile-only True Portrait Visual Card */}
             <div className="hero-mobile-visual-wrap">
               <ShowcaseCard isMobile />
             </div>
@@ -129,7 +136,9 @@ export default function Hero({ products = [], scrollToSection }) {
             </div>
 
             <h1 className="hero-headline">
-              CLEAN STREETWEAR.
+              CLEAN
+              <br />
+              STREETWEAR.
               <br />
               <span style={{ color: '#C8FF00' }}>BUILT HEAVY.</span>
             </h1>
@@ -138,29 +147,28 @@ export default function Hero({ products = [], scrollToSection }) {
               240 GSM combed loopknit cotton engineered for boxy drape. Instant guest UPI checkout — zero sign-up.
             </p>
 
-            {/* Balanced High-Contrast CTA Buttons */}
+            {/* Identical-Height Balanced CTA Buttons */}
             <div className="hero-cta-group">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} style={{ width: '100%' }}>
-                <Button
-                  type="primary"
-                  size="large"
-                  onClick={() => scrollToSection('collection')}
-                  className="hero-btn-primary"
-                >
-                  <span>Shop Drop 01</span>
-                  <ArrowRightOutlined />
-                </Button>
-              </motion.div>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => scrollToSection('collection')}
+                className="hero-btn-primary"
+              >
+                <span>Shop Drop 01</span>
+                <ArrowRightOutlined />
+              </motion.button>
 
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} style={{ width: '100%' }}>
-                <Button
-                  size="large"
-                  onClick={() => scrollToSection('craftsmanship')}
-                  className="hero-btn-secondary"
-                >
-                  Fabric &amp; Craft
-                </Button>
-              </motion.div>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => scrollToSection('craftsmanship')}
+                className="hero-btn-secondary"
+              >
+                <span>Fabric &amp; Craft</span>
+              </motion.button>
             </div>
 
             {/* Structured 3-Column Spec Strip */}
@@ -179,7 +187,7 @@ export default function Hero({ products = [], scrollToSection }) {
             </div>
           </motion.div>
 
-          {/* Desktop Right Column: Architectural Showcase Card */}
+          {/* Desktop Right Column: Architectural Portrait Showcase Card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
