@@ -28,6 +28,7 @@ import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { STORE_WHATSAPP_NUMBER } from '../utils/whatsappOrder';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -76,10 +77,10 @@ export default function TrackOrderPage() {
   };
 
   const whatsappSupportUrl = trackedOrder
-    ? `https://wa.me/?text=${encodeURIComponent(
-        `Hi RAWTHREAD! I need help verifying payment for my Order ID: ${trackedOrder.orderId} (Submitted UTR: ${trackedOrder.upiTransactionId}).`
+    ? `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        `Hi RAWTHREAD! I need help with my Order Ref: #${trackedOrder.orderId}.`
       )}`
-    : 'https://wa.me/';
+    : `https://wa.me/${STORE_WHATSAPP_NUMBER}`;
 
   return (
     <div className="stone-textured-bg" style={{ minHeight: 'calc(100vh - 160px)' }}>
@@ -334,7 +335,7 @@ export default function TrackOrderPage() {
                         Pending WhatsApp Confirmation
                       </Title>
                       <Paragraph style={{ color: '#595959', margin: 0 }}>
-                        Your inquiry (<Text code>#{trackedOrder.orderId}</Text>) has been logged. Send your WhatsApp message to +91 94959 36986 to confirm size availability, delivery address, and payment.
+                        Your inquiry (<Text code>#{trackedOrder.orderId}</Text>) has been logged. Send your WhatsApp message to +91 97456 17821 to confirm size availability, delivery address, and payment.
                       </Paragraph>
                     </div>
                   </Space>

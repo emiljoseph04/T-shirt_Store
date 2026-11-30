@@ -12,7 +12,7 @@ const POLICIES = {
         <Paragraph style={{ marginBottom: 4 }}>
           Need help with sizing, an existing order, or placing a custom order? Chat with us directly:
         </Paragraph>
-        <Text strong>WhatsApp Support: +91 94959 36986</Text>
+        <Text strong>WhatsApp Support: +91 97456 17821</Text>
         <Text>Email: support@rawthread.in</Text>
         <Text type="secondary">Support Hours: Mon–Sat, 10:00 AM – 7:00 PM IST</Text>
       </Space>

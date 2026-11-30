@@ -1,6 +1,6 @@
 import api from '../api/axios';
 
-export const STORE_WHATSAPP_NUMBER = '919495936986';
+export const STORE_WHATSAPP_NUMBER = '919745617821';
 
 const STOREFRONT_BASE_URL = (
   import.meta.env.VITE_STOREFRONT_URL || 'https://tshirtstore-eight.vercel.app'
