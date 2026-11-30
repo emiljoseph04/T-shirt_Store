@@ -20,14 +20,35 @@ import {
   MinusOutlined,
   PlusOutlined,
   ShoppingCartOutlined,
+  WhatsAppOutlined,
 } from '@ant-design/icons';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { openWhatsAppOrder } from '../utils/whatsappOrder';
 
 const { Title, Paragraph, Text } = Typography;
+
+const DEFAULT_OG = {
+  title: "RAWTHREAD — Luxury Men's Streetwear T-Shirts",
+  description:
+    '240 GSM combed loopknit cotton streetwear tees. Instant WhatsApp order — chat to confirm & pay.',
+  image:
+    'https://res.cloudinary.com/a8jancia/image/upload/v1795856835/tshirt-store/qxoddz0npzrdptrm1sxy.webp',
+  url: 'https://tshirtstore-eight.vercel.app/',
+};
+
+function setMetaTag(attrName, attrValue, content) {
+  let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -64,6 +85,36 @@ export default function ProductDetailPage() {
       active = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!product) return undefined;
+
+    const ogTitle = `${product.title} — ₹${Number(product.price).toLocaleString('en-IN')} | RAWTHREAD`;
+    const ogDescription = (product.description || DEFAULT_OG.description).slice(0, 180);
+    const firstImage = product.images?.[0];
+    const ogImage =
+      firstImage && firstImage.startsWith('https://') ? firstImage : DEFAULT_OG.image;
+    const ogUrl = `https://tshirtstore-eight.vercel.app/product/${product._id}`;
+
+    document.title = ogTitle;
+    setMetaTag('property', 'og:title', ogTitle);
+    setMetaTag('property', 'og:description', ogDescription);
+    setMetaTag('property', 'og:image', ogImage);
+    setMetaTag('property', 'og:image:secure_url', ogImage);
+    setMetaTag('property', 'og:url', ogUrl);
+    setMetaTag('name', 'twitter:title', ogTitle);
+    setMetaTag('name', 'twitter:description', ogDescription);
+    setMetaTag('name', 'twitter:image', ogImage);
+
+    return () => {
+      document.title = DEFAULT_OG.title;
+      setMetaTag('property', 'og:title', DEFAULT_OG.title);
+      setMetaTag('property', 'og:description', DEFAULT_OG.description);
+      setMetaTag('property', 'og:image', DEFAULT_OG.image);
+      setMetaTag('property', 'og:image:secure_url', DEFAULT_OG.image);
+      setMetaTag('property', 'og:url', DEFAULT_OG.url);
+    };
+  }, [product]);
 
   if (loading) {
     return (
@@ -118,6 +169,29 @@ export default function ProductDetailPage() {
     }
     addToCart(product, selectedSize, quantity, { openCartDrawer: true });
     message.success(`Added ${product.title} (${selectedSize}) to your bag`);
+  };
+
+  const handleBuyNowWhatsApp = () => {
+    if (!selectedSize) {
+      message.warning('Please select a size first.');
+      return;
+    }
+    if (availableStock < 1) {
+      message.error('Selected size is out of stock.');
+      return;
+    }
+    openWhatsAppOrder(
+      [
+        {
+          productId: product._id,
+          title: product.title,
+          price: product.price,
+          size: selectedSize,
+          quantity,
+        },
+      ],
+      Number(product.price) * quantity
+    );
   };
 
   return (
@@ -231,10 +305,10 @@ export default function ProductDetailPage() {
                 </Tag>
                 <Tag
                   style={{
-                    backgroundColor: 'rgba(54, 92, 245, 0.1)',
-                    color: '#365CF5',
-                    borderColor: 'rgba(54, 92, 245, 0.25)',
-                    fontWeight: 700,
+                    backgroundColor: '#C8FF00',
+                    color: '#09090B',
+                    borderColor: '#C8FF00',
+                    fontWeight: 800,
                     borderRadius: '999px',
                     paddingInline: 12,
                   }}
@@ -322,7 +396,30 @@ export default function ProductDetailPage() {
                     const disabled = stock <= 0;
                     const isActive = selectedSize === size && !disabled;
 
-                    return (
+                    const handleBuyNowWhatsApp = () => {
+    if (!selectedSize) {
+      message.warning('Please select a size first.');
+      return;
+    }
+    if (availableStock < 1) {
+      message.error('Selected size is out of stock.');
+      return;
+    }
+    openWhatsAppOrder(
+      [
+        {
+          productId: product._id,
+          title: product.title,
+          price: product.price,
+          size: selectedSize,
+          quantity,
+        },
+      ],
+      Number(product.price) * quantity
+    );
+  };
+
+  return (
                       <motion.button
                         key={size}
                         type="button"
@@ -390,35 +487,57 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              {/* Add to Cart CTA */}
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Button
-                  type="primary"
-                  size="large"
-                  block
-                  icon={<ShoppingCartOutlined />}
-                  disabled={isOutOfStock || !selectedSize || availableStock <= 0}
-                  onClick={handleAddToCart}
-                  style={{
-                    height: '54px',
-                    fontSize: '16px',
-                    fontWeight: 700,
-                    borderRadius: '14px',
-                    boxShadow: '0 12px 26px rgba(54, 92, 245, 0.3)',
-                  }}
-                >
-                  {isOutOfStock ? 'Sold Out' : 'Add to Bag'}
-                </Button>
-              </motion.div>
+              {/* Add to Bag & Direct Buy Now on WhatsApp */}
+              <Space direction="vertical" size={10} style={{ width: '100%' }}>
+                <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    type="primary"
+                    size="large"
+                    block
+                    icon={<ShoppingCartOutlined />}
+                    disabled={isOutOfStock || !selectedSize || availableStock <= 0}
+                    onClick={handleAddToCart}
+                    style={{
+                      height: '54px',
+                      fontSize: '16px',
+                      fontWeight: 700,
+                      borderRadius: '14px',
+                    }}
+                  >
+                    {isOutOfStock ? 'Sold Out' : 'Add to Bag'}
+                  </Button>
+                </motion.div>
+
+                <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    size="large"
+                    block
+                    icon={<WhatsAppOutlined />}
+                    disabled={isOutOfStock || !selectedSize || availableStock <= 0}
+                    onClick={handleBuyNowWhatsApp}
+                    style={{
+                      height: '52px',
+                      fontSize: '15px',
+                      fontWeight: 800,
+                      borderRadius: '14px',
+                      backgroundColor: '#25D366',
+                      borderColor: '#25D366',
+                      color: '#09090B',
+                    }}
+                  >
+                    {isOutOfStock ? 'Out of Stock' : 'Buy Now • Order on WhatsApp →'}
+                  </Button>
+                </motion.div>
+              </Space>
 
               <Space direction="vertical" size={6} style={{ marginTop: '18px', width: '100%' }}>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#365CF5', marginRight: 8 }} />
-                  No account required — direct guest UPI checkout
+                  <CheckCircleOutlined style={{ color: '#09090B', marginRight: 8 }} />
+                  Instant WhatsApp order — chat to confirm &amp; pay
                 </Text>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#365CF5', marginRight: 8 }} />
-                  Free express shipping across India on all prepaid drops
+                  <CheckCircleOutlined style={{ color: '#09090B', marginRight: 8 }} />
+                  Free express shipping across India on all drops
                 </Text>
               </Space>
             </Card>
@@ -479,7 +598,7 @@ export default function ProductDetailPage() {
               <details>
                 <summary>Shipping &amp; Returns</summary>
                 <div className="spec-accordion-body">
-                  Orders ship within 24–48 hours after UPI UTR verification. Metro deliveries arrive in 2–4 business days; rest of India in 4–7 business days. Easy 7-day size exchange for unworn items with tags intact.
+                  Orders ship within 24–48 hours once confirmed on WhatsApp. Metro deliveries arrive in 2–4 business days; rest of India in 4–7 business days. Easy 7-day size exchange for unworn items with tags intact.
                 </div>
               </details>
             </section>

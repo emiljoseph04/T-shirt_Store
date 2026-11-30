@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/product/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|Slackbot|TelegramBot|LinkedInBot|Discordbot).*"
+        }
+      ],
+      "destination": "/api/product-og?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

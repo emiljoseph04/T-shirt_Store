@@ -31,7 +31,7 @@ const MARQUEE_ITEMS = [
   'FREE SHIPPING ACROSS INDIA',
   '240 GSM HEAVYWEIGHT COTTON',
   'DROP 01 LIVE NOW',
-  'INSTANT UPI CHECKOUT',
+  'INSTANT WHATSAPP ORDER',
   'PRE-SHRUNK & ENZYME WASHED',
 ];
 
@@ -665,7 +665,7 @@ export default function HomePage() {
                     48-Hour Express Dispatch
                   </Title>
                   <Paragraph style={{ color: 'rgba(250,250,250,0.7)', margin: 0 }}>
-                    Verified orders ship out fast with tracked pan-India courier delivery and free shipping on prepaid UPI drops.
+                    Verified orders ship out fast with tracked pan-India courier delivery and free express shipping across India.
                   </Paragraph>
                 </div>
               </motion.div>
@@ -707,16 +707,16 @@ export default function HomePage() {
                     <SafetyCertificateOutlined />
                   </span>
                   <span style={{ color: '#C8FF00', fontSize: '12px', fontWeight: 700 }}>
-                    <CheckCircleFilled /> NO PASSWORD REQUIRED
+                    <CheckCircleFilled /> CHAT TO CONFIRM &amp; PAY
                   </span>
                 </div>
 
                 <div style={{ marginTop: '22px' }}>
                   <Title level={3} style={{ color: '#FAFAFA', marginBottom: '8px' }}>
-                    Zero-Login Instant UPI Checkout
+                    Instant WhatsApp Order
                   </Title>
                   <Paragraph style={{ color: 'rgba(250,250,250,0.75)', margin: 0 }}>
-                    Designed for fast drops. Tap straight into GPay, PhonePe, or Paytm, paste your 12-digit UTR, and lock in your size before it sells out.
+                    Instant WhatsApp order — chat to confirm &amp; pay. Add your drop to bag, tap Order on WhatsApp with your items pre-filled, and confirm delivery right in chat.
                   </Paragraph>
                 </div>
               </motion.div>

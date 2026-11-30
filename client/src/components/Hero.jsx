@@ -9,7 +9,7 @@ const { Text } = Typography;
 const HERO_SPECS = [
   { value: '240 GSM', label: 'Combed Loopknit', accent: true },
   { value: '48 HRS', label: 'India Dispatch', accent: false },
-  { value: '0% FRICTION', label: 'Instant UPI', accent: false },
+  { value: '0% FRICTION', label: 'WhatsApp Order', accent: false },
 ];
 
 export default function Hero({ products = [], scrollToSection }) {
@@ -81,7 +81,7 @@ export default function Hero({ products = [], scrollToSection }) {
               display: 'block',
             }}
           >
-            DROP 01 • INSTANT UPI
+            DROP 01 • WHATSAPP ORDER
           </span>
           <span
             style={{
@@ -144,7 +144,7 @@ export default function Hero({ products = [], scrollToSection }) {
             </h1>
 
             <p className="hero-subtitle">
-              240 GSM combed loopknit cotton engineered for boxy drape. Instant guest UPI checkout — zero sign-up.
+              240 GSM combed loopknit cotton engineered for boxy drape. Instant WhatsApp order — chat to confirm &amp; pay.
             </p>
 
             {/* Identical-Height Balanced CTA Buttons */}

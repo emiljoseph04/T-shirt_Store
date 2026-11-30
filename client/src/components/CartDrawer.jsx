@@ -1,15 +1,16 @@
 import { Button, Divider, Drawer, Empty, Space, Typography } from 'antd';
 import {
-  ArrowRightOutlined,
   DeleteOutlined,
   MinusOutlined,
   PlusOutlined,
   ShoppingOutlined,
+  WhatsAppOutlined,
 } from '@ant-design/icons';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { openWhatsAppOrder } from '../utils/whatsappOrder';
 
 const { Text, Title } = Typography;
 
@@ -25,9 +26,9 @@ export default function CartDrawer() {
   } = useCart();
   const navigate = useNavigate();
 
-  const handleGoToCheckout = () => {
+  const handleOrderOnWhatsApp = () => {
     closeDrawer();
-    navigate('/checkout');
+    openWhatsAppOrder(cartItems, cartTotal);
   };
 
   const handleGoToCartPage = () => {
@@ -44,12 +45,12 @@ export default function CartDrawer() {
           </span>
           <span
             style={{
-              backgroundColor: '#365CF5',
-              color: '#FFFFFF',
+              backgroundColor: '#C8FF00',
+              color: '#09090B',
               borderRadius: '999px',
               padding: '2px 9px',
               fontSize: '12px',
-              fontWeight: 700,
+              fontWeight: 800,
             }}
           >
             {cartCount}
@@ -69,7 +70,7 @@ export default function CartDrawer() {
         cartItems.length > 0 ? (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <Text type="secondary">Shipping (Prepaid UPI)</Text>
+              <Text type="secondary">Shipping (WhatsApp Confirmed)</Text>
               <Text strong style={{ color: '#188038' }}>
                 FREE
               </Text>
@@ -89,12 +90,18 @@ export default function CartDrawer() {
                   type="primary"
                   size="large"
                   block
-                  icon={<ArrowRightOutlined />}
-                  iconPosition="end"
-                  onClick={handleGoToCheckout}
-                  style={{ height: '48px', borderRadius: '12px', fontWeight: 700 }}
+                  icon={<WhatsAppOutlined />}
+                  onClick={handleOrderOnWhatsApp}
+                  style={{
+                    height: '48px',
+                    borderRadius: '12px',
+                    fontWeight: 800,
+                    backgroundColor: '#25D366',
+                    borderColor: '#25D366',
+                    color: '#09090B',
+                  }}
                 >
-                  Instant UPI Checkout
+                  Order on WhatsApp →
                 </Button>
               </motion.div>
               <Button block onClick={handleGoToCartPage} style={{ borderRadius: '10px', height: '40px' }}>

@@ -112,7 +112,7 @@ export default function Navbar() {
         <span>
           <span style={{ color: '#C8FF00' }}>DROP 01</span>
           {' • '}
-          FREE EXPRESS UPI SHIPPING
+          FREE EXPRESS SHIPPING • ORDER ON WHATSAPP
         </span>
       </div>
 
@@ -351,7 +351,7 @@ export default function Navbar() {
               marginTop: '12px',
             }}
           >
-            EST. 2026 • INSTANT UPI CHECKOUT
+            EST. 2026 • INSTANT WHATSAPP ORDER
           </Text>
         </div>
       </Drawer>

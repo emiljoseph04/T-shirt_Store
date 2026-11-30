@@ -10,9 +10,9 @@ const POLICIES = {
     content: (
       <Space direction="vertical" size="small">
         <Paragraph style={{ marginBottom: 4 }}>
-          Need help with sizing, an existing order, or UPI payment verification? Reach out directly:
+          Need help with sizing, an existing order, or placing a custom order? Chat with us directly:
         </Paragraph>
-        <Text strong>WhatsApp Support: +91 98765 43210</Text>
+        <Text strong>WhatsApp Support: +91 94959 36986</Text>
         <Text>Email: support@rawthread.in</Text>
         <Text type="secondary">Support Hours: Mon–Sat, 10:00 AM – 7:00 PM IST</Text>
       </Space>
@@ -23,11 +23,11 @@ const POLICIES = {
     content: (
       <Space direction="vertical" size="small">
         <Paragraph style={{ marginBottom: 4 }}>
-          All orders are dispatched within 24–48 hours once your UPI payment UTR is verified.
+          All orders are dispatched within 24–48 hours once confirmed on WhatsApp.
         </Paragraph>
         <Text>• Metro Cities: 2–4 business days</Text>
         <Text>• Rest of India: 4–7 business days</Text>
-        <Text>• Free shipping on all prepaid UPI orders across India.</Text>
+        <Text>• Free express shipping on all orders across India.</Text>
       </Space>
     ),
   },
@@ -97,7 +97,7 @@ export default function Footer() {
               </span>
             </div>
             <Text style={{ color: 'rgba(255, 255, 255, 0.68)', fontSize: '14px', lineHeight: 1.65 }}>
-              Heavyweight 240 GSM combed cotton streetwear tees engineered for everyday drape, enzyme-washed softness, and zero-login UPI drops.
+              Heavyweight 240 GSM combed cotton streetwear tees engineered for everyday drape, enzyme-washed softness, and instant WhatsApp orders.
             </Text>
           </div>
 

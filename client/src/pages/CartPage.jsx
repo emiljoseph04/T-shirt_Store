@@ -1,14 +1,15 @@
 import { Button, Card, Col, Divider, Empty, Row, Space, Typography } from 'antd';
 import {
-  ArrowRightOutlined,
   DeleteOutlined,
   MinusOutlined,
   PlusOutlined,
   ShoppingOutlined,
+  WhatsAppOutlined,
 } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { openWhatsAppOrder } from '../utils/whatsappOrder';
 
 const { Title, Text } = Typography;
 
@@ -167,7 +168,7 @@ export default function CartPage() {
               <Text strong>₹{cartTotal.toLocaleString('en-IN')}</Text>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <Text type="secondary">Shipping (Prepaid UPI)</Text>
+              <Text type="secondary">Shipping (WhatsApp Confirmed)</Text>
               <Text strong style={{ color: '#188038' }}>
                 FREE
               </Text>
@@ -188,12 +189,18 @@ export default function CartPage() {
               type="primary"
               size="large"
               block
-              icon={<ArrowRightOutlined />}
-              iconPosition="end"
-              onClick={() => navigate('/checkout')}
-              style={{ height: '48px', fontWeight: 700, borderRadius: '10px' }}
+              icon={<WhatsAppOutlined />}
+              onClick={() => openWhatsAppOrder(cartItems, cartTotal)}
+              style={{
+                height: '48px',
+                fontWeight: 800,
+                borderRadius: '12px',
+                backgroundColor: '#25D366',
+                borderColor: '#25D366',
+                color: '#09090B',
+              }}
             >
-              Proceed to Checkout
+              Order on WhatsApp →
             </Button>
           </Card>
         </Col>
