@@ -1,4 +1,5 @@
-import { Button, Divider, Drawer, Empty, Space, Typography } from 'antd';
+import { useState } from 'react';
+import { Button, Divider, Drawer, Empty, message, Space, Typography } from 'antd';
 import {
   DeleteOutlined,
   MinusOutlined,
@@ -25,10 +26,21 @@ export default function CartDrawer() {
     removeFromCart,
   } = useCart();
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleOrderOnWhatsApp = () => {
-    closeDrawer();
-    openWhatsAppOrder(cartItems, cartTotal);
+  const handleOrderOnWhatsApp = async () => {
+    setSubmitting(true);
+    try {
+      const result = await openWhatsAppOrder(cartItems, cartTotal);
+      if (result?.orderId) {
+        message.success(`Order Ref #${result.orderId} created — opening WhatsApp!`);
+      }
+      closeDrawer();
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Unable to start WhatsApp order right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleGoToCartPage = () => {
@@ -90,6 +102,7 @@ export default function CartDrawer() {
                   type="primary"
                   size="large"
                   block
+                  loading={submitting}
                   icon={<WhatsAppOutlined />}
                   onClick={handleOrderOnWhatsApp}
                   style={{
@@ -152,8 +165,10 @@ export default function CartDrawer() {
                 }}
               >
                 <img
-                  src={resolveImageUrl(item.image)}
+                  src={resolveImageUrl(item.image, { width: 240 })}
                   alt={item.title}
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = PLACEHOLDER_IMAGE;

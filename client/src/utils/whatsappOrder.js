@@ -1,3 +1,5 @@
+import api from '../api/axios';
+
 export const STORE_WHATSAPP_NUMBER = '919495936986';
 
 const STOREFRONT_BASE_URL = (
@@ -6,9 +8,9 @@ const STOREFRONT_BASE_URL = (
 
 /**
  * Formats selected cart items (or a single Buy Now item) into the RAWTHREAD
- * WhatsApp order message with a clickable product preview URL per item.
+ * WhatsApp order message with an Order Ref ID and a clickable product preview URL per item.
  */
-export function buildWhatsAppOrderMessage(items = [], totalAmount = 0) {
+export function buildWhatsAppOrderMessage(items = [], totalAmount = 0, orderId = '') {
   const safeItems = Array.isArray(items) ? items : [];
   const computedTotal =
     totalAmount ||
@@ -33,8 +35,13 @@ export function buildWhatsAppOrderMessage(items = [], totalAmount = 0) {
     ].join('\n');
   });
 
+  const cleanRef = orderId ? String(orderId).trim().replace(/^#/, '') : '';
+  const greeting = cleanRef
+    ? `Hi RAWTHREAD! I'd like to place an order (Order Ref: #${cleanRef}):`
+    : "Hi RAWTHREAD! I'd like to place an order:";
+
   return [
-    "Hi RAWTHREAD! I'd like to place an order:",
+    greeting,
     '',
     lines.join('\n\n'),
     '',
@@ -44,16 +51,67 @@ export function buildWhatsAppOrderMessage(items = [], totalAmount = 0) {
   ].join('\n');
 }
 
-export function getWhatsAppOrderUrl(items = [], totalAmount = 0) {
-  const message = buildWhatsAppOrderMessage(items, totalAmount);
+export function getWhatsAppOrderUrl(items = [], totalAmount = 0, orderId = '') {
+  const message = buildWhatsAppOrderMessage(items, totalAmount, orderId);
   return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function openWhatsAppOrder(items = [], totalAmount = 0) {
-  if (!Array.isArray(items) || items.length === 0) return;
-  const url = getWhatsAppOrderUrl(items, totalAmount);
-  const opened = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!opened) {
-    window.location.href = url;
+/**
+ * Logs a `Pending WhatsApp` inquiry order in MongoDB (without deducting stock)
+ * to generate a trackable Order Ref (#RT-xxxx), then opens WhatsApp chat with
+ * the pre-filled inquiry message.
+ */
+export async function createAndOpenWhatsAppOrder(items = [], totalAmount = 0) {
+  if (!Array.isArray(items) || items.length === 0) return null;
+
+  const isMobile =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(max-width: 768px)').matches;
+
+  // Pre-open a blank window synchronously on desktop so async await never trips popup blockers
+  const waTab = !isMobile ? window.open('about:blank', '_blank') : null;
+
+  let orderId = '';
+  let loggedTotal = totalAmount;
+
+  try {
+    const payloadItems = items.map((item) => ({
+      productId: item.productId || item._id,
+      size: item.size,
+      quantity: Number(item.quantity || 1),
+    }));
+
+    const { data } = await api.post(
+      '/orders/whatsapp',
+      { items: payloadItems },
+      { timeout: 6000 }
+    );
+    orderId = data?.orderId || '';
+    if (data?.totalAmount) {
+      loggedTotal = data.totalAmount;
+    }
+  } catch (err) {
+    if (err?.response?.status === 400 || err?.response?.status === 404) {
+      if (waTab && !waTab.closed) waTab.close();
+      throw err;
+    }
+    // On transient network/cold-start failure, still let the customer reach WhatsApp
   }
+
+  const url = getWhatsAppOrderUrl(items, loggedTotal, orderId);
+
+  if (waTab && !waTab.closed) {
+    waTab.opener = null;
+    waTab.location.href = url;
+  } else {
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = url;
+    }
+  }
+
+  return { orderId };
 }
+
+export const openWhatsAppOrder = createAndOpenWhatsAppOrder;

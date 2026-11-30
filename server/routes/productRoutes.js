@@ -1,32 +1,85 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import Product from '../models/Product.js';
+import Product, { variantsToSizesObject } from '../models/Product.js';
 import { protectAdmin } from '../middleware/authMiddleware.js';
 import upload from '../middleware/uploadMiddleware.js';
 import { uploadBufferToCloudinary } from '../config/cloudinary.js';
 
 const router = express.Router();
-const STANDARD_SIZES = ['S', 'M', 'L', 'XL'];
 
-const normalizeVariants = (rawVariants) => {
-  let parsed = rawVariants;
-  if (typeof rawVariants === 'string') {
-    parsed = JSON.parse(rawVariants);
-  }
-  const stockMap = new Map();
-  if (Array.isArray(parsed)) {
-    for (const v of parsed) {
-      if (v && STANDARD_SIZES.includes(v.size)) {
-        const stockNum = Math.max(0, Math.floor(Number(v.stock) || 0));
-        stockMap.set(v.size, stockNum);
-      }
+const sanitizeSizeLabel = (raw) => {
+  const cleaned = String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[.$]/g, '');
+  return cleaned.slice(0, 24);
+};
+
+const normalizeSizeEntries = (rawVariants, rawSizes) => {
+  let entries = [];
+
+  if (rawSizes !== undefined && rawSizes !== null && rawSizes !== '') {
+    let parsedSizes = rawSizes;
+    if (typeof rawSizes === 'string') {
+      parsedSizes = JSON.parse(rawSizes);
+    }
+    if (parsedSizes && typeof parsedSizes === 'object' && !Array.isArray(parsedSizes)) {
+      entries = Object.entries(parsedSizes).map(([size, stock]) => ({ size, stock }));
     }
   }
-  return STANDARD_SIZES.map((size) => ({
+
+  if (entries.length === 0 && rawVariants !== undefined && rawVariants !== null && rawVariants !== '') {
+    let parsedVariants = rawVariants;
+    if (typeof rawVariants === 'string') {
+      parsedVariants = JSON.parse(rawVariants);
+    }
+    if (Array.isArray(parsedVariants)) {
+      entries = parsedVariants;
+    }
+  }
+
+  const normalizedMap = new Map();
+  for (const entry of entries) {
+    if (!entry) continue;
+    const size = sanitizeSizeLabel(entry.size);
+    if (!size) continue;
+    const stockNum = Math.max(0, Math.floor(Number(entry.stock) || 0));
+    normalizedMap.set(size, stockNum);
+  }
+
+  const variants = Array.from(normalizedMap.entries()).map(([size, stock]) => ({
     size,
-    stock: stockMap.get(size) ?? 0,
+    stock,
   }));
+
+  if (variants.length === 0) {
+    throw new Error('At least one size variant is required');
+  }
+
+  return {
+    variants,
+    sizes: variantsToSizesObject(variants),
+  };
 };
+
+const formatProductResponse = (doc) => {
+  if (!doc) return doc;
+  const plain = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  let variants = Array.isArray(plain.variants) ? plain.variants : [];
+  if (variants.length === 0 && plain.sizes && typeof plain.sizes === 'object') {
+    variants = Object.entries(plain.sizes).map(([size, stock]) => ({
+      size: sanitizeSizeLabel(size),
+      stock: Math.max(0, Math.floor(Number(stock) || 0)),
+    }));
+  }
+  return {
+    ...plain,
+    variants,
+    sizes: variantsToSizesObject(variants),
+  };
+};
+
+const CLOUDINARY_URL_RE = /^https:\/\/res\.cloudinary\.com\//i;
 
 const parseExistingImages = (rawExistingImages, fallbackImages) => {
   if (rawExistingImages === undefined) {
@@ -39,31 +92,35 @@ const parseExistingImages = (rawExistingImages, fallbackImages) => {
   if (!Array.isArray(parsed)) {
     throw new Error('existingImages must be an array');
   }
-  return parsed.filter((url) => typeof url === 'string' && url.trim().length > 0);
+  return parsed.filter(
+    (url) => typeof url === 'string' && CLOUDINARY_URL_RE.test(url.trim())
+  );
 };
 
-// GET /api/products (Public)
+// GET /api/products (Public, cached for fast repeat loads)
 router.get('/', async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
-    res.json(products);
+    const products = await Product.find().sort({ createdAt: -1 }).lean();
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.json(products.map(formatProductResponse));
   } catch (error) {
     console.error('Fetch products error:', error);
     res.status(500).json({ message: 'Failed to load products' });
   }
 });
 
-// GET /api/products/:id (Public)
+// GET /api/products/:id (Public, cached)
 router.get('/:id', async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(404).json({ message: 'Product not found' });
     }
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).lean();
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
-    res.json(product);
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.json(formatProductResponse(product));
   } catch (error) {
     console.error('Fetch single product error:', error);
     res.status(500).json({ message: 'Failed to load product details' });
@@ -73,7 +130,7 @@ router.get('/:id', async (req, res) => {
 // POST /api/products (Admin only)
 router.post('/', protectAdmin, upload.array('images', 10), async (req, res) => {
   try {
-    const { title, description, price, category, variants } = req.body;
+    const { title, description, price, category, variants, sizes } = req.body;
 
     if (!title || !description || price === undefined) {
       return res.status(400).json({ message: 'Title, description, and price are required' });
@@ -88,11 +145,11 @@ router.post('/', protectAdmin, upload.array('images', 10), async (req, res) => {
       return res.status(400).json({ message: 'At least one product image is required' });
     }
 
-    let normalizedVariants;
+    let normalized;
     try {
-      normalizedVariants = normalizeVariants(variants);
-    } catch {
-      return res.status(400).json({ message: 'Invalid variants JSON format' });
+      normalized = normalizeSizeEntries(variants, sizes);
+    } catch (err) {
+      return res.status(400).json({ message: err.message || 'Invalid sizes/variants JSON format' });
     }
 
     const uploadResults = await Promise.all(
@@ -106,10 +163,11 @@ router.post('/', protectAdmin, upload.array('images', 10), async (req, res) => {
       price: numericPrice,
       category: category?.trim() || 'T-Shirt',
       images: imageUrls,
-      variants: normalizedVariants,
+      variants: normalized.variants,
+      sizes: normalized.sizes,
     });
 
-    res.status(201).json(product);
+    res.status(201).json(formatProductResponse(product));
   } catch (error) {
     console.error('Create product error:', error);
     res.status(500).json({ message: error.message || 'Failed to create product' });
@@ -128,7 +186,7 @@ router.put('/:id', protectAdmin, upload.array('images', 10), async (req, res) =>
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    const { title, description, price, category, variants, existingImages } = req.body;
+    const { title, description, price, category, variants, sizes, existingImages } = req.body;
 
     if (title !== undefined) {
       if (!String(title).trim()) {
@@ -156,11 +214,13 @@ router.put('/:id', protectAdmin, upload.array('images', 10), async (req, res) =>
       product.price = numericPrice;
     }
 
-    if (variants !== undefined) {
+    if (variants !== undefined || sizes !== undefined) {
       try {
-        product.variants = normalizeVariants(variants);
-      } catch {
-        return res.status(400).json({ message: 'Invalid variants format' });
+        const normalized = normalizeSizeEntries(variants, sizes);
+        product.variants = normalized.variants;
+        product.sizes = normalized.sizes;
+      } catch (err) {
+        return res.status(400).json({ message: err.message || 'Invalid sizes format' });
       }
     }
 
@@ -186,7 +246,7 @@ router.put('/:id', protectAdmin, upload.array('images', 10), async (req, res) =>
     product.images = mergedImages;
 
     const updated = await product.save();
-    res.json(updated);
+    res.json(formatProductResponse(updated));
   } catch (error) {
     console.error('Update product error:', error);
     res.status(500).json({ message: error.message || 'Failed to update product' });

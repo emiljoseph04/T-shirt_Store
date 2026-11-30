@@ -20,6 +20,8 @@ import {
   Upload,
 } from 'antd';
 import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
   DeleteOutlined,
   EditOutlined,
   LogoutOutlined,
@@ -32,14 +34,24 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import DynamicSizeStockEditor from '../components/DynamicSizeStockEditor';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { invalidateProductCache } from '../utils/productCache';
+import { getProductVariants } from '../utils/productVariants';
 
 const { Title, Text } = Typography;
 
-const PAYMENT_STATUS_COLORS = {
-  'Pending Verification': 'gold',
-  Verified: 'green',
-  Failed: 'red',
+const DEFAULT_ADD_VARIANTS = [
+  { size: 'S', stock: 10 },
+  { size: 'M', stock: 15 },
+  { size: 'L', stock: 15 },
+  { size: 'XL', stock: 10 },
+];
+
+const INQUIRY_STATUS_COLORS = {
+  'Pending WhatsApp': 'gold',
+  Confirmed: 'green',
+  Cancelled: 'red',
 };
 
 const ORDER_STATUS_COLORS = {
@@ -60,12 +72,15 @@ export default function AdminDashboard() {
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [fileList, setFileList] = useState([]);
+  const [addVariants, setAddVariants] = useState(DEFAULT_ADD_VARIANTS);
 
   const [editingProduct, setEditingProduct] = useState(null);
   const [keptExistingImages, setKeptExistingImages] = useState([]);
   const [editFileList, setEditFileList] = useState([]);
+  const [editVariants, setEditVariants] = useState([]);
   const [savingEdit, setSavingEdit] = useState(false);
   const [trackingDrafts, setTrackingDrafts] = useState({});
+  const [processingOrderId, setProcessingOrderId] = useState('');
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem('adminToken');
@@ -124,6 +139,11 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (!addVariants || addVariants.length === 0) {
+      message.warning('Please select or add at least one size.');
+      return;
+    }
+
     setCreatingProduct(true);
     try {
       const formData = new FormData();
@@ -131,14 +151,11 @@ export default function AdminDashboard() {
       formData.append('price', String(values.price));
       formData.append('description', values.description);
       formData.append('category', values.category || 'T-Shirt');
-
-      const variants = [
-        { size: 'S', stock: Number(values.stockS || 0) },
-        { size: 'M', stock: Number(values.stockM || 0) },
-        { size: 'L', stock: Number(values.stockL || 0) },
-        { size: 'XL', stock: Number(values.stockXL || 0) },
-      ];
-      formData.append('variants', JSON.stringify(variants));
+      formData.append('variants', JSON.stringify(addVariants));
+      formData.append(
+        'sizes',
+        JSON.stringify(Object.fromEntries(addVariants.map((v) => [v.size, v.stock])))
+      );
 
       fileList.forEach((file) => {
         if (file.originFileObj) {
@@ -148,9 +165,11 @@ export default function AdminDashboard() {
 
       await api.post('/products', formData);
 
+      invalidateProductCache();
       message.success('T-Shirt added to catalog!');
       addForm.resetFields();
       setFileList([]);
+      setAddVariants(DEFAULT_ADD_VARIANTS);
       fetchProducts();
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -165,17 +184,13 @@ export default function AdminDashboard() {
     setEditingProduct(product);
     setKeptExistingImages(Array.isArray(product.images) ? [...product.images] : []);
     setEditFileList([]);
+    setEditVariants(getProductVariants(product));
 
-    const getStock = (size) => product.variants?.find((v) => v.size === size)?.stock ?? 0;
     editForm.setFieldsValue({
       title: product.title,
       price: product.price,
       category: product.category || 'T-Shirt',
       description: product.description,
-      stockS: getStock('S'),
-      stockM: getStock('M'),
-      stockL: getStock('L'),
-      stockXL: getStock('XL'),
     });
   };
 
@@ -183,6 +198,7 @@ export default function AdminDashboard() {
     setEditingProduct(null);
     setKeptExistingImages([]);
     setEditFileList([]);
+    setEditVariants([]);
   };
 
   const handleRemoveExistingImage = (urlToRemove) => {
@@ -197,6 +213,11 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (!editVariants || editVariants.length === 0) {
+      message.warning('Product must have at least one configured size.');
+      return;
+    }
+
     setSavingEdit(true);
     try {
       const formData = new FormData();
@@ -204,14 +225,11 @@ export default function AdminDashboard() {
       formData.append('price', String(values.price));
       formData.append('category', values.category || 'T-Shirt');
       formData.append('description', values.description);
-
-      const variants = [
-        { size: 'S', stock: Number(values.stockS || 0) },
-        { size: 'M', stock: Number(values.stockM || 0) },
-        { size: 'L', stock: Number(values.stockL || 0) },
-        { size: 'XL', stock: Number(values.stockXL || 0) },
-      ];
-      formData.append('variants', JSON.stringify(variants));
+      formData.append('variants', JSON.stringify(editVariants));
+      formData.append(
+        'sizes',
+        JSON.stringify(Object.fromEntries(editVariants.map((v) => [v.size, v.stock])))
+      );
       formData.append('existingImages', JSON.stringify(keptExistingImages));
 
       editFileList.forEach((file) => {
@@ -222,6 +240,7 @@ export default function AdminDashboard() {
 
       await api.put(`/products/${editingProduct._id}`, formData);
 
+      invalidateProductCache();
       message.success('Product updated with new details & images!');
       closeEditModal();
       fetchProducts();
@@ -237,6 +256,7 @@ export default function AdminDashboard() {
   const handleDeleteProduct = async (productId) => {
     try {
       await api.delete(`/products/${productId}`);
+      invalidateProductCache();
       message.success('Product deleted');
       setProducts((prev) => prev.filter((p) => p._id !== productId));
     } catch (err) {
@@ -250,6 +270,10 @@ export default function AdminDashboard() {
     try {
       const { data } = await api.put(`/orders/${orderId}/status`, updates);
       setOrders((prev) => prev.map((o) => (o._id === orderId ? data : o)));
+      if (updates.orderStatus === 'Cancelled') {
+        invalidateProductCache();
+        fetchProducts();
+      }
       message.success(`Order ${data.orderId} updated`);
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -258,27 +282,70 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleConfirmOrder = async (record) => {
+    setProcessingOrderId(record._id);
+    try {
+      const { data } = await api.post(`/orders/${record._id}/confirm`);
+      setOrders((prev) => prev.map((o) => (o._id === record._id ? data : o)));
+      invalidateProductCache();
+      fetchProducts();
+      message.success(`Order #${data.orderId} confirmed and stock deducted!`);
+    } catch (err) {
+      if (!handleAuthError(err)) {
+        message.error(err.response?.data?.message || 'Failed to confirm order');
+      }
+    } finally {
+      setProcessingOrderId('');
+    }
+  };
+
+  const handleCancelOrder = async (record) => {
+    setProcessingOrderId(record._id);
+    try {
+      const { data } = await api.post(`/orders/${record._id}/cancel`);
+      setOrders((prev) => prev.map((o) => (o._id === record._id ? data : o)));
+      if (record.status === 'Confirmed' || record.stockDeducted) {
+        invalidateProductCache();
+        fetchProducts();
+        message.success(`Order #${data.orderId} cancelled and stock restored.`);
+      } else {
+        message.success(`Order #${data.orderId} cancelled.`);
+      }
+    } catch (err) {
+      if (!handleAuthError(err)) {
+        message.error(err.response?.data?.message || 'Failed to cancel order');
+      }
+    } finally {
+      setProcessingOrderId('');
+    }
+  };
+
   const buildCustomerWhatsAppUrl = (record) => {
     const rawDigits = String(record.phone || '').replace(/\D/g, '');
     const waPhone =
       rawDigits.length === 10
         ? `91${rawDigits}`
-        : rawDigits.startsWith('91')
+        : rawDigits.startsWith('91') && rawDigits.length >= 12
         ? rawDigits
-        : `91${rawDigits}`;
+        : '';
 
     const note = (trackingDrafts[record._id] ?? record.trackingNote ?? '').trim();
+    const effectiveStatus = record.status || 'Confirmed';
 
     let text;
-    if (record.paymentStatus === 'Failed') {
-      text = `Hi ${record.customerName}, your RAWTHREAD order ${record.orderId} is on hold because the UPI Transaction ID (${record.upiTransactionId}) could not be verified. Please reply here with your correct 12-digit UTR or payment screenshot.`;
+    if (effectiveStatus === 'Cancelled' || record.orderStatus === 'Cancelled') {
+      text = `Hi! Your RAWTHREAD order #${record.orderId} has been cancelled. Reply here if you'd like to reorder or need help.`;
     } else if (record.orderStatus === 'Shipped') {
-      text = `Hi ${record.customerName}, great news! Your RAWTHREAD order ${record.orderId} has been shipped.${note ? ` ${note}` : ''}`;
+      text = `Hi! Great news — your RAWTHREAD order #${record.orderId} has been shipped.${note ? ` Tracking: ${note}` : ''}`;
+    } else if (effectiveStatus === 'Confirmed') {
+      text = `Hi! Your RAWTHREAD order #${record.orderId} is confirmed and being packed for dispatch!`;
     } else {
-      text = `Hi ${record.customerName}, your RAWTHREAD order ${record.orderId} payment is verified and is now being processed!`;
+      text = `Hi! Thanks for your RAWTHREAD inquiry (#${record.orderId}). Please share your delivery address to confirm your order.`;
     }
 
-    return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+    return waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
 
   const productColumns = [
@@ -290,8 +357,12 @@ export default function AdminDashboard() {
       render: (images, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <img
-            src={resolveImageUrl(images?.[0])}
+            src={resolveImageUrl(images?.[0], { width: 240 })}
             alt={record.title}
+            width={52}
+            height={64}
+            loading="lazy"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -325,15 +396,18 @@ export default function AdminDashboard() {
       title: 'Size Stock',
       dataIndex: 'variants',
       key: 'variants',
-      render: (variants) => (
-        <Space size={4} wrap>
-          {(variants || []).map((v) => (
-            <Tag key={v.size} color={v.stock > 0 ? 'blue' : 'default'}>
-              {v.size}: {v.stock}
-            </Tag>
-          ))}
-        </Space>
-      ),
+      render: (_, record) => {
+        const activeSizes = getProductVariants(record);
+        return (
+          <Space size={4} wrap>
+            {activeSizes.map((v) => (
+              <Tag key={v.size} color={v.stock > 3 ? 'green' : v.stock > 0 ? 'gold' : 'red'}>
+                {v.size}: {v.stock}
+              </Tag>
+            ))}
+          </Space>
+        );
+      },
     },
     {
       title: 'Actions',
@@ -361,10 +435,10 @@ export default function AdminDashboard() {
 
   const orderColumns = [
     {
-      title: 'Order ID',
+      title: 'Order Ref',
       dataIndex: 'orderId',
       key: 'orderId',
-      render: (id) => <Text strong>{id}</Text>,
+      render: (id) => <Text strong>#{id}</Text>,
     },
     {
       title: 'Date',
@@ -388,24 +462,13 @@ export default function AdminDashboard() {
       render: (_, r) => (
         <div>
           <Text strong style={{ display: 'block' }}>
-            {r.customerName}
+            {r.customerName || 'WhatsApp Customer'}
           </Text>
           <Text type="secondary" style={{ fontSize: '13px' }}>
-            {r.phone}
+            {r.phone || 'Via WhatsApp'}
           </Text>
         </div>
       ),
-    },
-    {
-      title: 'Shipping Address',
-      dataIndex: 'shippingAddress',
-      key: 'shippingAddress',
-      render: (addr) =>
-        addr ? (
-          <Text style={{ fontSize: '13px' }}>
-            {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
-          </Text>
-        ) : null,
     },
     {
       title: 'Items',
@@ -428,57 +491,80 @@ export default function AdminDashboard() {
       render: (amt) => <Text strong>₹{Number(amt).toLocaleString('en-IN')}</Text>,
     },
     {
-      title: 'UPI UTR',
-      dataIndex: 'upiTransactionId',
-      key: 'upiTransactionId',
-      render: (utr) => (
-        <Text code copyable>
-          {utr}
-        </Text>
-      ),
+      title: 'Status',
+      key: 'status',
+      render: (_, record) => {
+        const effectiveStatus = record.status || 'Confirmed';
+        return (
+          <Space direction="vertical" size={4}>
+            <Tag color={INQUIRY_STATUS_COLORS[effectiveStatus] || 'default'} style={{ fontWeight: 700 }}>
+              {effectiveStatus}
+            </Tag>
+            {effectiveStatus === 'Confirmed' && (
+              <Select
+                size="small"
+                value={record.orderStatus || 'Processing'}
+                style={{ width: 132 }}
+                onChange={(val) => handleUpdateOrderStatus(record._id, { orderStatus: val })}
+                options={[
+                  { value: 'Processing', label: 'Processing' },
+                  { value: 'Shipped', label: 'Shipped' },
+                  { value: 'Delivered', label: 'Delivered' },
+                ]}
+              />
+            )}
+          </Space>
+        );
+      },
     },
     {
-      title: 'Payment Status',
-      dataIndex: 'paymentStatus',
-      key: 'paymentStatus',
-      render: (status, record) => (
-        <Space direction="vertical" size={4}>
-          <Tag color={PAYMENT_STATUS_COLORS[status] || 'default'}>{status}</Tag>
-          <Select
-            size="small"
-            value={status}
-            style={{ width: 170 }}
-            onChange={(val) => handleUpdateOrderStatus(record._id, { paymentStatus: val })}
-            options={[
-              { value: 'Pending Verification', label: 'Pending Verification' },
-              { value: 'Verified', label: 'Verified' },
-              { value: 'Failed', label: 'Failed' },
-            ]}
-          />
-        </Space>
-      ),
-    },
-    {
-      title: 'Order Status',
-      dataIndex: 'orderStatus',
-      key: 'orderStatus',
-      render: (status, record) => (
-        <Space direction="vertical" size={4}>
-          <Tag color={ORDER_STATUS_COLORS[status] || 'default'}>{status}</Tag>
-          <Select
-            size="small"
-            value={status}
-            style={{ width: 140 }}
-            onChange={(val) => handleUpdateOrderStatus(record._id, { orderStatus: val })}
-            options={[
-              { value: 'Processing', label: 'Processing' },
-              { value: 'Shipped', label: 'Shipped' },
-              { value: 'Delivered', label: 'Delivered' },
-              { value: 'Cancelled', label: 'Cancelled' },
-            ]}
-          />
-        </Space>
-      ),
+      title: 'Confirm / Cancel',
+      key: 'orderActions',
+      render: (_, record) => {
+        const effectiveStatus = record.status || 'Confirmed';
+        const isBusy = processingOrderId === record._id;
+
+        if (effectiveStatus === 'Cancelled') {
+          return <Text type="secondary" style={{ fontSize: '12px' }}>Cancelled</Text>;
+        }
+
+        return (
+          <Space size="small" wrap>
+            {effectiveStatus === 'Pending WhatsApp' && (
+              <Button
+                size="small"
+                type="primary"
+                icon={<CheckCircleOutlined />}
+                loading={isBusy}
+                onClick={() => handleConfirmOrder(record)}
+                style={{
+                  backgroundColor: '#16A34A',
+                  borderColor: '#16A34A',
+                  fontWeight: 700,
+                }}
+              >
+                Confirm Order
+              </Button>
+            )}
+
+            <Popconfirm
+              title={effectiveStatus === 'Confirmed' ? 'Cancel confirmed order?' : 'Cancel inquiry?'}
+              description={
+                effectiveStatus === 'Confirmed'
+                  ? 'Ordered stock will be restored back to MongoDB inventory.'
+                  : 'Stock was not deducted yet and will stay untouched.'
+              }
+              onConfirm={() => handleCancelOrder(record)}
+              okText="Cancel Order"
+              okButtonProps={{ danger: true }}
+            >
+              <Button size="small" danger icon={<CloseCircleOutlined />} loading={isBusy}>
+                Cancel
+              </Button>
+            </Popconfirm>
+          </Space>
+        );
+      },
     },
     {
       title: 'Courier / Tracking Note',
@@ -486,7 +572,7 @@ export default function AdminDashboard() {
       render: (_, record) => {
         const draftValue = trackingDrafts[record._id] ?? record.trackingNote ?? '';
         return (
-          <Space.Compact style={{ width: 220 }}>
+          <Space.Compact style={{ width: 200 }}>
             <Input
               size="small"
               placeholder="e.g. DTDC: D78234910"
@@ -526,7 +612,7 @@ export default function AdminDashboard() {
             fontWeight: 700,
           }}
         >
-          Notify on WhatsApp
+          Message
         </Button>
       ),
     },
@@ -550,7 +636,7 @@ export default function AdminDashboard() {
               form={addForm}
               layout="vertical"
               onFinish={handleCreateProduct}
-              initialValues={{ category: 'T-Shirt', stockS: 10, stockM: 15, stockL: 15, stockXL: 10 }}
+              initialValues={{ category: 'T-Shirt' }}
             >
               <Row gutter={16}>
                 <Col xs={24} md={10}>
@@ -594,28 +680,9 @@ export default function AdminDashboard() {
                 />
               </Form.Item>
 
-              <Row gutter={16}>
-                <Col xs={12} sm={6}>
-                  <Form.Item label="Stock: S" name="stockS" rules={[{ required: true }]}>
-                    <InputNumber min={0} style={{ width: '100%' }} />
-                  </Form.Item>
-                </Col>
-                <Col xs={12} sm={6}>
-                  <Form.Item label="Stock: M" name="stockM" rules={[{ required: true }]}>
-                    <InputNumber min={0} style={{ width: '100%' }} />
-                  </Form.Item>
-                </Col>
-                <Col xs={12} sm={6}>
-                  <Form.Item label="Stock: L" name="stockL" rules={[{ required: true }]}>
-                    <InputNumber min={0} style={{ width: '100%' }} />
-                  </Form.Item>
-                </Col>
-                <Col xs={12} sm={6}>
-                  <Form.Item label="Stock: XL" name="stockXL" rules={[{ required: true }]}>
-                    <InputNumber min={0} style={{ width: '100%' }} />
-                  </Form.Item>
-                </Col>
-              </Row>
+              <div style={{ marginBottom: '20px' }}>
+                <DynamicSizeStockEditor value={addVariants} onChange={setAddVariants} />
+              </div>
 
               <Form.Item label="Product Images (Cloudinary Upload)">
                 <Upload
@@ -678,7 +745,7 @@ export default function AdminDashboard() {
       ),
       children: (
         <Card
-          title="Customer Orders & UPI Verification"
+          title="WhatsApp Inquiries & Customer Orders"
           extra={
             <Button icon={<ReloadOutlined />} onClick={fetchOrders} loading={loadingOrders}>
               Refresh
@@ -767,8 +834,11 @@ export default function AdminDashboard() {
                     }}
                   >
                     <img
-                      src={resolveImageUrl(imgUrl)}
+                      src={resolveImageUrl(imgUrl, { width: 240 })}
                       alt={`Existing product view ${idx + 1}`}
+                      width={84}
+                      height={102}
+                      decoding="async"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -849,28 +919,9 @@ export default function AdminDashboard() {
             <Input.TextArea rows={3} />
           </Form.Item>
 
-          <Row gutter={12}>
-            <Col xs={12} sm={6}>
-              <Form.Item label="Stock: S" name="stockS" rules={[{ required: true }]}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={12} sm={6}>
-              <Form.Item label="Stock: M" name="stockM" rules={[{ required: true }]}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={12} sm={6}>
-              <Form.Item label="Stock: L" name="stockL" rules={[{ required: true }]}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={12} sm={6}>
-              <Form.Item label="Stock: XL" name="stockXL" rules={[{ required: true }]}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-          </Row>
+          <div style={{ marginBottom: '18px' }}>
+            <DynamicSizeStockEditor value={editVariants} onChange={setEditVariants} />
+          </div>
 
           <Space style={{ width: '100%', justifyContent: 'flex-end', marginTop: '8px' }}>
             <Button onClick={closeEditModal}>Cancel</Button>

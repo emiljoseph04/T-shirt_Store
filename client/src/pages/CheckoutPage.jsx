@@ -1,4 +1,5 @@
-import { Button, Card, Divider, Empty, Space, Typography } from 'antd';
+import { useState } from 'react';
+import { Button, Card, Divider, Empty, message, Space, Typography } from 'antd';
 import { ArrowLeftOutlined, WhatsAppOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -10,6 +11,21 @@ const { Title, Text, Paragraph } = Typography;
 export default function CheckoutPage() {
   const { cartItems, cartTotal } = useCart();
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleWhatsAppCheckout = async () => {
+    setSubmitting(true);
+    try {
+      const result = await openWhatsAppOrder(cartItems, cartTotal);
+      if (result?.orderId) {
+        message.success(`Order Ref #${result.orderId} created — opening WhatsApp!`);
+      }
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Unable to start WhatsApp order right now.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -71,8 +87,12 @@ export default function CheckoutPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                   <img
-                    src={resolveImageUrl(item.image)}
+                    src={resolveImageUrl(item.image, { width: 240 })}
                     alt={item.title}
+                    width={52}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -122,8 +142,9 @@ export default function CheckoutPage() {
             type="primary"
             size="large"
             block
+            loading={submitting}
             icon={<WhatsAppOutlined />}
-            onClick={() => openWhatsAppOrder(cartItems, cartTotal)}
+            onClick={handleWhatsAppCheckout}
             style={{
               height: '54px',
               fontSize: '16px',

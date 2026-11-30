@@ -20,9 +20,11 @@ export default function Hero({ products = [], scrollToSection }) {
     <div className={isMobile ? 'hero-showcase-mobile' : 'hero-showcase-desktop'}>
       {heroImage ? (
         <img
-          src={resolveImageUrl(heroImage)}
+          src={resolveImageUrl(heroImage, { width: 900 })}
           alt={featured?.title || 'Featured Rawthread Heavyweight Tee'}
           fetchPriority="high"
+          loading="eager"
+          decoding="async"
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = PLACEHOLDER_IMAGE;

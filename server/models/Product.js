@@ -5,7 +5,9 @@ const variantSchema = new mongoose.Schema(
     size: {
       type: String,
       required: true,
-      enum: ['S', 'M', 'L', 'XL'],
+      trim: true,
+      uppercase: true,
+      maxlength: 24,
     },
     stock: {
       type: Number,
@@ -16,6 +18,17 @@ const variantSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+export function variantsToSizesObject(variants = []) {
+  const sizes = {};
+  for (const v of variants) {
+    if (!v || !v.size) continue;
+    const label = String(v.size).trim().toUpperCase();
+    if (!label || label.includes('.') || label.includes('$')) continue;
+    sizes[label] = Math.max(0, Math.floor(Number(v.stock) || 0));
+  }
+  return sizes;
+}
 
 const productSchema = new mongoose.Schema(
   {
@@ -52,11 +65,27 @@ const productSchema = new mongoose.Schema(
         { size: 'XL', stock: 0 },
       ],
     },
+    sizes: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({ S: 0, M: 0, L: 0, XL: 0 }),
+    },
   },
   {
     timestamps: true,
   }
 );
+
+productSchema.pre('save', function syncSizesAndVariants(next) {
+  if (Array.isArray(this.variants) && this.variants.length > 0) {
+    this.sizes = variantsToSizesObject(this.variants);
+  } else if (this.sizes && typeof this.sizes === 'object') {
+    this.variants = Object.entries(this.sizes).map(([size, stock]) => ({
+      size: String(size).trim().toUpperCase(),
+      stock: Math.max(0, Math.floor(Number(stock) || 0)),
+    }));
+  }
+  next();
+});
 
 const Product = mongoose.model('Product', productSchema);
 

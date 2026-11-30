@@ -1,4 +1,5 @@
-import { Button, Card, Col, Divider, Empty, Row, Space, Typography } from 'antd';
+import { useState } from 'react';
+import { Button, Card, Col, Divider, Empty, message, Row, Space, Typography } from 'antd';
 import {
   DeleteOutlined,
   MinusOutlined,
@@ -16,6 +17,21 @@ const { Title, Text } = Typography;
 export default function CartPage() {
   const { cartItems, updateQty, removeFromCart, cartTotal, cartCount } = useCart();
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleWhatsAppCheckout = async () => {
+    setSubmitting(true);
+    try {
+      const result = await openWhatsAppOrder(cartItems, cartTotal);
+      if (result?.orderId) {
+        message.success(`Order Ref #${result.orderId} created — opening WhatsApp!`);
+      }
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Unable to start WhatsApp order right now.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -66,8 +82,10 @@ export default function CartPage() {
                 >
                   <Link to={`/product/${item.productId}`} style={{ flexShrink: 0 }}>
                     <img
-                      src={resolveImageUrl(item.image)}
+                      src={resolveImageUrl(item.image, { width: 240 })}
                       alt={item.title}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -189,8 +207,9 @@ export default function CartPage() {
               type="primary"
               size="large"
               block
+              loading={submitting}
               icon={<WhatsAppOutlined />}
-              onClick={() => openWhatsAppOrder(cartItems, cartTotal)}
+              onClick={handleWhatsAppCheckout}
               style={{
                 height: '48px',
                 fontWeight: 800,

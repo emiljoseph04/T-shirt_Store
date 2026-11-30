@@ -24,9 +24,10 @@ import {
 } from '@ant-design/icons';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import api from '../api/axios';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { fetchProductByIdCached, getCachedProductById } from '../utils/productCache';
+import { getProductVariants } from '../utils/productVariants';
 import { openWhatsAppOrder } from '../utils/whatsappOrder';
 
 const { Title, Paragraph, Text } = Typography;
@@ -55,27 +56,46 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedProductById(id);
+  const [product, setProduct] = useState(initialCached);
+  const [loading, setLoading] = useState(!initialCached);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(() => {
+    const firstInStock = getProductVariants(initialCached).find((v) => v.stock > 0);
+    return firstInStock ? firstInStock.size : null;
+  });
   const [quantity, setQuantity] = useState(1);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const fetchProduct = async () => {
+    const cached = getCachedProductById(id);
+
+    if (cached) {
+      setProduct(cached);
+      setSelectedImage(0);
+      const firstInStock = getProductVariants(cached).find((v) => v.stock > 0);
+      setSelectedSize(firstInStock ? firstInStock.size : null);
+      setQuantity(1);
+      setLoading(false);
+    } else {
       setLoading(true);
+    }
+
+    const fetchProduct = async () => {
       try {
-        const { data } = await api.get(`/products/${id}`);
+        const data = await fetchProductByIdCached(id, { force: true });
         if (active) {
           setProduct(data);
           setSelectedImage(0);
-          const firstInStock = (data.variants || []).find((v) => v.stock > 0);
+          const firstInStock = getProductVariants(data).find((v) => v.stock > 0);
           setSelectedSize(firstInStock ? firstInStock.size : null);
           setQuantity(1);
         }
-      } catch {
-        if (active) setProduct(null);
+      } catch (err) {
+        if (active && (!cached || err?.response?.status === 404)) {
+          setProduct(null);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -145,14 +165,15 @@ export default function ProductDetailPage() {
   }
 
   const images = product.images?.length ? product.images : [];
-  const selectedVariant = (product.variants || []).find((v) => v.size === selectedSize);
+  const productVariants = getProductVariants(product);
+  const selectedVariant = productVariants.find((v) => v.size === selectedSize);
   const availableStock = selectedVariant?.stock || 0;
-  const isOutOfStock = (product.variants || []).every((v) => v.stock <= 0);
-  const isLowStock = availableStock > 0 && availableStock <= 5;
+  const isOutOfStock = productVariants.length === 0 || productVariants.every((v) => v.stock <= 0);
+  const isLowStock = availableStock >= 1 && availableStock <= 3;
 
   const handleSizeSelect = (size) => {
     setSelectedSize(size);
-    const variant = (product.variants || []).find((v) => v.size === size);
+    const variant = productVariants.find((v) => v.size === size);
     if (variant && quantity > variant.stock) {
       setQuantity(Math.max(1, variant.stock));
     }
@@ -171,7 +192,7 @@ export default function ProductDetailPage() {
     message.success(`Added ${product.title} (${selectedSize}) to your bag`);
   };
 
-  const handleBuyNowWhatsApp = () => {
+  const handleBuyNowWhatsApp = async () => {
     if (!selectedSize) {
       message.warning('Please select a size first.');
       return;
@@ -180,18 +201,28 @@ export default function ProductDetailPage() {
       message.error('Selected size is out of stock.');
       return;
     }
-    openWhatsAppOrder(
-      [
-        {
-          productId: product._id,
-          title: product.title,
-          price: product.price,
-          size: selectedSize,
-          quantity,
-        },
-      ],
-      Number(product.price) * quantity
-    );
+    setBuyingNow(true);
+    try {
+      const result = await openWhatsAppOrder(
+        [
+          {
+            productId: product._id,
+            title: product.title,
+            price: product.price,
+            size: selectedSize,
+            quantity,
+          },
+        ],
+        Number(product.price) * quantity
+      );
+      if (result?.orderId) {
+        message.success(`Order Ref #${result.orderId} created — opening WhatsApp!`);
+      }
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Unable to start WhatsApp order right now.');
+    } finally {
+      setBuyingNow(false);
+    }
   };
 
   return (
@@ -215,8 +246,10 @@ export default function ProductDetailPage() {
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={images[selectedImage]}
-                      src={resolveImageUrl(images[selectedImage])}
+                      src={resolveImageUrl(images[selectedImage], { width: 900 })}
                       alt={`${product.title} view ${selectedImage + 1}`}
+                      loading="eager"
+                      decoding="async"
                       fetchPriority="high"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -273,9 +306,10 @@ export default function ProductDetailPage() {
                       aria-label={`View image ${idx + 1} of ${product.title}`}
                     >
                       <img
-                        src={resolveImageUrl(img)}
+                        src={resolveImageUrl(img, { width: 240 })}
                         alt={`${product.title} thumbnail ${idx + 1}`}
                         loading="lazy"
+                        decoding="async"
                         fetchPriority="low"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
@@ -361,65 +395,58 @@ export default function ProductDetailPage() {
                   <Text strong style={{ fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     Select Size
                   </Text>
-                  {selectedSize && (
+                  {selectedSize ? (
                     <span
                       style={{
                         fontSize: '12px',
                         fontWeight: 700,
-                        padding: '3px 10px',
+                        padding: '4px 12px',
                         borderRadius: '999px',
+                        border: isLowStock
+                          ? '1px solid #F59E0B'
+                          : availableStock > 0
+                          ? '1px solid rgba(24, 128, 56, 0.25)'
+                          : '1px solid #E0E0E0',
                         backgroundColor: isLowStock
-                          ? 'rgba(255, 77, 79, 0.12)'
+                          ? '#FEF3C7'
                           : availableStock > 0
                           ? 'rgba(24, 128, 56, 0.1)'
                           : '#F0F0F0',
-                        color: isLowStock ? '#CF1322' : availableStock > 0 ? '#188038' : '#888',
+                        color: isLowStock ? '#B45309' : availableStock > 0 ? '#188038' : '#737373',
                       }}
                     >
                       {isLowStock ? (
                         <>
-                          <FireOutlined /> Only {availableStock} left!
+                          <FireOutlined /> Only {availableStock} left in stock
                         </>
                       ) : availableStock > 0 ? (
-                        `${availableStock} in stock`
+                        `In Stock (${availableStock} available)`
                       ) : (
-                        'Out of stock'
+                        'Sold Out'
                       )}
                     </span>
-                  )}
+                  ) : isOutOfStock ? (
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        padding: '4px 12px',
+                        borderRadius: '999px',
+                        backgroundColor: '#F0F0F0',
+                        color: '#737373',
+                      }}
+                    >
+                      Sold Out
+                    </span>
+                  ) : null}
                 </div>
 
                 <Space size={10} wrap>
-                  {['S', 'M', 'L', 'XL'].map((size) => {
-                    const variant = (product.variants || []).find((v) => v.size === size);
-                    const stock = variant ? variant.stock : 0;
+                  {productVariants.map(({ size, stock }) => {
                     const disabled = stock <= 0;
                     const isActive = selectedSize === size && !disabled;
 
-                    const handleBuyNowWhatsApp = () => {
-    if (!selectedSize) {
-      message.warning('Please select a size first.');
-      return;
-    }
-    if (availableStock < 1) {
-      message.error('Selected size is out of stock.');
-      return;
-    }
-    openWhatsAppOrder(
-      [
-        {
-          productId: product._id,
-          title: product.title,
-          price: product.price,
-          size: selectedSize,
-          quantity,
-        },
-      ],
-      Number(product.price) * quantity
-    );
-  };
-
-  return (
+                    return (
                       <motion.button
                         key={size}
                         type="button"
@@ -428,6 +455,7 @@ export default function ProductDetailPage() {
                         onClick={() => handleSizeSelect(size)}
                         className={`size-pill-btn ${isActive ? 'active' : ''}`}
                         aria-pressed={isActive}
+                        title={disabled ? `${size} — Sold Out` : `${size} — ${stock} in stock`}
                       >
                         {size}
                       </motion.button>
@@ -512,6 +540,7 @@ export default function ProductDetailPage() {
                   <Button
                     size="large"
                     block
+                    loading={buyingNow}
                     icon={<WhatsAppOutlined />}
                     disabled={isOutOfStock || !selectedSize || availableStock <= 0}
                     onClick={handleBuyNowWhatsApp}

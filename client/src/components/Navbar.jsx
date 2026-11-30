@@ -8,9 +8,9 @@ import {
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import api from '../api/axios';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { fetchProductsCached, getCachedProducts } from '../utils/productCache';
 
 const { Text } = Typography;
 
@@ -36,12 +36,18 @@ export default function Navbar() {
   const [loadingCatalog, setLoadingCatalog] = useState(false);
 
   useEffect(() => {
-    if (!searchOpen || catalog.length > 0) return;
+    if (!searchOpen) return;
     let active = true;
+    const cached = getCachedProducts();
+    if (cached?.length && catalog.length === 0) {
+      setCatalog(cached);
+    }
     const loadCatalog = async () => {
-      setLoadingCatalog(true);
+      if (!cached?.length && catalog.length === 0) {
+        setLoadingCatalog(true);
+      }
       try {
-        const { data } = await api.get('/products');
+        const data = await fetchProductsCached();
         if (active && Array.isArray(data)) {
           setCatalog(data);
         }
@@ -443,8 +449,10 @@ export default function Navbar() {
                     }}
                   >
                     <img
-                      src={resolveImageUrl(product.images?.[0])}
+                      src={resolveImageUrl(product.images?.[0], { width: 240 })}
                       alt={product.title}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = PLACEHOLDER_IMAGE;

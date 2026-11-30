@@ -66,8 +66,8 @@ export default function TrackOrderPage() {
     const qPhone = searchParams.get('phone');
     if (qOrderId) form.setFieldValue('orderId', qOrderId);
     if (qPhone) form.setFieldValue('phone', qPhone);
-    if (qOrderId && qPhone) {
-      lookupOrder(qOrderId, qPhone);
+    if (qOrderId) {
+      lookupOrder(qOrderId, qPhone || '');
     }
   }, [searchParams, form]);
 
@@ -135,7 +135,7 @@ export default function TrackOrderPage() {
             TRACK YOUR DROP
           </Title>
           <Paragraph style={{ color: 'rgba(255,255,255,0.72)', margin: 0, maxWidth: '540px' }}>
-            Enter your Order ID and WhatsApp phone number to check live UPI payment verification and dispatch progress. No login needed.
+            Enter your Order Ref (e.g. RT-1002) to check confirmation status and live dispatch progress.
           </Paragraph>
         </div>
       </section>
@@ -162,29 +162,26 @@ export default function TrackOrderPage() {
                 <Form.Item
                   label="Order ID"
                   name="orderId"
-                  rules={[{ required: true, message: 'Enter your Order ID (e.g. TS-1001).' }]}
+                  rules={[{ required: true, message: 'Enter your Order Ref (e.g. RT-1002).' }]}
                 >
                   <Input
                     size="large"
-                    placeholder="e.g. TS-1001"
+                    placeholder="e.g. RT-1002"
                     prefix={<ShoppingOutlined style={{ color: '#8C8C8C' }} />}
                   />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={9}>
                 <Form.Item
-                  label="WhatsApp Phone Number"
+                  label="WhatsApp Phone (if provided)"
                   name="phone"
-                  rules={[
-                    { required: true, message: 'Enter the phone number used at checkout.' },
-                  ]}
                 >
                   <Input
                     size="large"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
-                    placeholder="e.g. 9876543210"
+                    placeholder="Optional for #RT inquiries"
                   />
                 </Form.Item>
               </Col>
@@ -262,8 +259,20 @@ export default function TrackOrderPage() {
                 </div>
               </div>
 
-              {/* Payment Status Specific Cards */}
-              {trackedOrder.paymentStatus === 'Failed' && (
+              {/* Order Status Specific Cards */}
+              {trackedOrder.status === 'Cancelled' || trackedOrder.orderStatus === 'Cancelled' ? (
+                <Alert
+                  type="error"
+                  showIcon
+                  message="Order Cancelled"
+                  description="This order was cancelled. Reach out on WhatsApp if you need any assistance."
+                  style={{ borderRadius: '16px', marginBottom: '22px' }}
+                />
+              ) : null}
+
+              {trackedOrder.status !== 'Cancelled' &&
+                trackedOrder.orderStatus !== 'Cancelled' &&
+                trackedOrder.paymentStatus === 'Failed' && (
                 <div
                   style={{
                     backgroundColor: '#FFF2F0',
@@ -304,7 +313,11 @@ export default function TrackOrderPage() {
                 </div>
               )}
 
-              {trackedOrder.paymentStatus === 'Pending Verification' && (
+              {trackedOrder.status !== 'Cancelled' &&
+                trackedOrder.orderStatus !== 'Cancelled' &&
+                (trackedOrder.status === 'Pending WhatsApp' ||
+                  (trackedOrder.status !== 'Confirmed' &&
+                    trackedOrder.paymentStatus === 'Pending Verification')) && (
                 <div
                   style={{
                     backgroundColor: '#FFFBE6',
@@ -318,17 +331,19 @@ export default function TrackOrderPage() {
                     <ClockCircleOutlined style={{ color: '#D48806', fontSize: '24px', marginTop: '2px' }} />
                     <div>
                       <Title level={4} style={{ color: '#AD6800', margin: '0 0 6px' }}>
-                        Verifying UPI Payment
+                        Pending WhatsApp Confirmation
                       </Title>
                       <Paragraph style={{ color: '#595959', margin: 0 }}>
-                        We are confirming your UTR (<Text code>{trackedOrder.upiTransactionId}</Text>). Check back shortly!
+                        Your inquiry (<Text code>#{trackedOrder.orderId}</Text>) has been logged. Send your WhatsApp message to +91 94959 36986 to confirm size availability, delivery address, and payment.
                       </Paragraph>
                     </div>
                   </Space>
                 </div>
               )}
 
-              {trackedOrder.paymentStatus === 'Verified' && (
+              {trackedOrder.status !== 'Cancelled' &&
+                trackedOrder.orderStatus !== 'Cancelled' &&
+                (trackedOrder.status === 'Confirmed' || trackedOrder.paymentStatus === 'Verified') && (
                 <div
                   style={{
                     backgroundColor: '#F6FFED',
@@ -351,7 +366,7 @@ export default function TrackOrderPage() {
                     <Space>
                       <CheckCircleFilled style={{ color: '#389E0D', fontSize: '22px' }} />
                       <Text strong style={{ fontSize: '16px', color: '#237804' }}>
-                        Payment Verified
+                        Order Confirmed
                       </Text>
                     </Space>
                     <Tag color="green" style={{ fontWeight: 700, borderRadius: '999px', paddingInline: 12 }}>
@@ -435,8 +450,10 @@ export default function TrackOrderPage() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                       <img
-                        src={resolveImageUrl(item.image)}
+                        src={resolveImageUrl(item.image, { width: 240 })}
                         alt={item.title}
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = PLACEHOLDER_IMAGE;

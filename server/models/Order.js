@@ -21,7 +21,8 @@ const orderItemSchema = new mongoose.Schema(
     size: {
       type: String,
       required: true,
-      enum: ['S', 'M', 'L', 'XL'],
+      trim: true,
+      uppercase: true,
     },
     price: {
       type: Number,
@@ -42,10 +43,10 @@ const orderItemSchema = new mongoose.Schema(
 
 const shippingAddressSchema = new mongoose.Schema(
   {
-    street: { type: String, required: true, trim: true },
-    city: { type: String, required: true, trim: true },
-    state: { type: String, required: true, trim: true },
-    pincode: { type: String, required: true, trim: true },
+    street: { type: String, default: '', trim: true },
+    city: { type: String, default: '', trim: true },
+    state: { type: String, default: '', trim: true },
+    pincode: { type: String, default: '', trim: true },
   },
   { _id: false }
 );
@@ -59,17 +60,17 @@ const orderSchema = new mongoose.Schema(
     },
     customerName: {
       type: String,
-      required: [true, 'Customer name is required'],
+      default: 'WhatsApp Customer',
       trim: true,
     },
     phone: {
       type: String,
-      required: [true, 'Phone number is required'],
+      default: 'Via WhatsApp',
       trim: true,
     },
     shippingAddress: {
       type: shippingAddressSchema,
-      required: true,
+      default: () => ({}),
     },
     items: {
       type: [orderItemSchema],
@@ -84,9 +85,23 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    channel: {
+      type: String,
+      enum: ['WhatsApp', 'Direct'],
+      default: 'WhatsApp',
+    },
+    status: {
+      type: String,
+      enum: ['Pending WhatsApp', 'Confirmed', 'Cancelled'],
+      default: 'Pending WhatsApp',
+    },
+    stockDeducted: {
+      type: Boolean,
+      default: false,
+    },
     upiTransactionId: {
       type: String,
-      required: [true, 'UPI Transaction ID (UTR) is required'],
+      default: '',
       trim: true,
     },
     paymentStatus: {
@@ -110,7 +125,7 @@ const orderSchema = new mongoose.Schema(
   }
 );
 
-orderSchema.pre('validate', async function (next) {
+orderSchema.pre('validate', async function generateOrderId(next) {
   if (this.isNew && !this.orderId) {
     try {
       let counter = await Counter.findByIdAndUpdate(
@@ -122,13 +137,13 @@ orderSchema.pre('validate', async function (next) {
       if (counter.seq <= 1000) {
         const latestOrder = await mongoose
           .model('Order')
-          .findOne({ orderId: /^TS-\d+$/ })
+          .findOne({ orderId: /^(RT|TS)-\d+$/ })
           .sort({ createdAt: -1 })
           .lean();
 
         let nextSeq = 1001;
         if (latestOrder?.orderId) {
-          const parsed = parseInt(latestOrder.orderId.replace('TS-', ''), 10);
+          const parsed = parseInt(latestOrder.orderId.replace(/^(RT|TS)-/, ''), 10);
           if (!Number.isNaN(parsed) && parsed >= nextSeq) {
             nextSeq = parsed + 1;
           }
@@ -140,7 +155,7 @@ orderSchema.pre('validate', async function (next) {
         );
       }
 
-      this.orderId = `TS-${counter.seq}`;
+      this.orderId = `RT-${counter.seq}`;
     } catch (err) {
       return next(err);
     }

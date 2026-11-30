@@ -12,10 +12,11 @@ import {
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
-import api from '../api/axios';
 import Hero from '../components/Hero';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
+import { fetchProductsCached, getCachedProducts } from '../utils/productCache';
+import { getProductVariants } from '../utils/productVariants';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -63,8 +64,8 @@ const LOOKBOOK_FALLBACKS = [
 export default function HomePage() {
   const { addToCart } = useCart();
   const [searchParams] = useSearchParams();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => getCachedProducts() || []);
+  const [loading, setLoading] = useState(() => !getCachedProducts()?.length);
   const [error, setError] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
   const [marqueePlaying, setMarqueePlaying] = useState(true);
@@ -78,14 +79,16 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
+    const hasCached = Boolean(getCachedProducts()?.length);
     const fetchProducts = async () => {
       try {
-        const { data } = await api.get('/products');
+        const data = await fetchProductsCached({ force: true });
         if (active) {
           setProducts(Array.isArray(data) ? data : []);
+          setError('');
         }
       } catch (err) {
-        if (active) {
+        if (active && !hasCached) {
           setError(err.response?.data?.message || 'Unable to load t-shirts right now.');
         }
       } finally {
@@ -309,7 +312,7 @@ export default function HomePage() {
           ) : (
             <Row gutter={[18, 24]}>
               {filteredProducts.map((product, index) => {
-                const variants = product.variants || [];
+                const variants = getProductVariants(product);
                 const totalStock = variants.reduce((acc, v) => acc + (v.stock || 0), 0);
                 const isLowStock = totalStock > 0 && totalStock <= 8;
                 const primaryImage = product.images?.[0];
@@ -334,11 +337,12 @@ export default function HomePage() {
                             {primaryImage ? (
                               <>
                                 <img
-                                  src={resolveImageUrl(primaryImage)}
+                                  src={resolveImageUrl(primaryImage, { width: 600 })}
                                   alt={product.title}
                                   className="pro-card-img-primary"
+                                  loading={isFirstVisible ? 'eager' : 'lazy'}
+                                  decoding="async"
                                   fetchPriority={isFirstVisible ? 'high' : undefined}
-                                  loading={isFirstVisible ? undefined : 'lazy'}
                                   onError={(e) => {
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -346,10 +350,11 @@ export default function HomePage() {
                                 />
                                 {secondaryImage && (
                                   <img
-                                    src={resolveImageUrl(secondaryImage)}
+                                    src={resolveImageUrl(secondaryImage, { width: 600 })}
                                     alt={`${product.title} alternate angle`}
                                     className="pro-card-img-secondary"
                                     loading="lazy"
+                                    decoding="async"
                                     onError={(e) => {
                                       e.currentTarget.style.display = 'none';
                                     }}
@@ -445,22 +450,19 @@ export default function HomePage() {
                               Quick Add Size
                             </Text>
                             <div className="pro-quick-sizes">
-                              {['S', 'M', 'L', 'XL'].map((size) => {
-                                const variant = variants.find((v) => v.size === size);
-                                const stock = variant ? variant.stock : 0;
-                                return (
-                                  <button
-                                    key={size}
-                                    type="button"
-                                    disabled={stock <= 0}
-                                    onClick={(e) => handleQuickAdd(e, product, size)}
-                                    className="quick-size-pill"
-                                    aria-label={`Quick add ${product.title} size ${size}`}
-                                  >
-                                    {size}
-                                  </button>
-                                );
-                              })}
+                              {variants.map(({ size, stock }) => (
+                                <button
+                                  key={size}
+                                  type="button"
+                                  disabled={stock <= 0}
+                                  title={stock > 0 ? `${size} • ${stock} left` : `${size} • Sold Out`}
+                                  onClick={(e) => handleQuickAdd(e, product, size)}
+                                  className="quick-size-pill"
+                                  aria-label={`Quick add ${product.title} size ${size}`}
+                                >
+                                  {size}
+                                </button>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -786,9 +788,10 @@ export default function HomePage() {
                     >
                       <div className="lookbook-card" style={{ background: frame.bg }}>
                         <img
-                          src={frameImage ? resolveImageUrl(frameImage) : PLACEHOLDER_IMAGE}
+                          src={frameImage ? resolveImageUrl(frameImage, { width: 600 }) : PLACEHOLDER_IMAGE}
                           alt={frame.caption}
                           loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = PLACEHOLDER_IMAGE;
