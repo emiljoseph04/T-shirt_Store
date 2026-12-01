@@ -310,17 +310,16 @@ export default function HomePage() {
               </Empty>
             </Card>
           ) : (
-            <Row gutter={[18, 24]}>
+            <Row gutter={[{ xs: 12, sm: 18 }, { xs: 16, sm: 24 }]}>
               {filteredProducts.map((product, index) => {
                 const variants = getProductVariants(product);
                 const totalStock = variants.reduce((acc, v) => acc + (v.stock || 0), 0);
                 const isLowStock = totalStock > 0 && totalStock <= 8;
                 const primaryImage = product.images?.[0];
                 const secondaryImage = product.images?.[1];
-                const isFirstVisible = index < 2;
 
                 return (
-                  <Col key={product._id} xs={24} sm={12} md={8} lg={6} style={{ display: 'flex' }}>
+                  <Col key={product._id} xs={12} sm={12} md={8} lg={6} style={{ display: 'flex' }}>
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}

@@ -71,13 +71,14 @@ export default function CartDrawer() {
         </div>
       }
       placement="right"
+      rootClassName="cart-drawer-shell"
       open={drawerOpen}
       onClose={closeDrawer}
-      width={420}
+      width={448}
       styles={{
-        wrapper: { maxWidth: '100vw' },
+        wrapper: { maxWidth: '100vw', height: '100dvh' },
         body: { padding: '16px 20px', backgroundColor: '#F8FAFC' },
-        footer: { padding: '16px 20px', backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0' },
+        footer: { padding: '14px 20px', backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0' },
       }}
       footer={
         cartItems.length > 0 ? (
@@ -184,15 +185,15 @@ export default function CartDrawer() {
                   }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <Text strong style={{ display: 'block', fontSize: '14px', lineHeight: 1.3 }}>
+                  <span className="cart-item-title-clamp">
                     {item.title}
-                  </Text>
+                  </span>
                   <Text type="secondary" style={{ fontSize: '12px', display: 'block', margin: '4px 0 8px' }}>
                     Size <Text strong>{item.size}</Text> • ₹{Number(item.price).toLocaleString('en-IN')}
                   </Text>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Space size={6}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <Space size={6} style={{ flexShrink: 0 }}>
                       <Button
                         size="small"
                         icon={<MinusOutlined />}

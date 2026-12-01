@@ -237,7 +237,7 @@ export default function ProductDetailPage() {
           ]}
         />
 
-        <Row gutter={[40, 32]} align="top">
+        <Row gutter={[{ xs: 16, md: 32, lg: 40 }, { xs: 24, md: 32 }]} align="top">
           {/* Left: Sticky Zoomable Image Gallery */}
           <Col xs={24} md={12}>
             <div className="detail-sticky-gallery">

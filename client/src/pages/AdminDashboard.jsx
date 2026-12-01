@@ -638,7 +638,7 @@ export default function AdminDashboard() {
               onFinish={handleCreateProduct}
               initialValues={{ category: 'T-Shirt' }}
             >
-              <Row gutter={16}>
+              <Row gutter={[16, 4]}>
                 <Col xs={24} md={10}>
                   <Form.Item
                     label="T-Shirt Title"
@@ -648,7 +648,7 @@ export default function AdminDashboard() {
                     <Input size="large" placeholder="e.g. Heavyweight Boxy Tee — Charcoal" />
                   </Form.Item>
                 </Col>
-                <Col xs={12} md={7}>
+                <Col xs={24} sm={12} md={7}>
                   <Form.Item
                     label="Price (₹)"
                     name="price"
@@ -662,7 +662,7 @@ export default function AdminDashboard() {
                     />
                   </Form.Item>
                 </Col>
-                <Col xs={12} md={7}>
+                <Col xs={24} sm={12} md={7}>
                   <Form.Item label="Category" name="category">
                     <Input size="large" placeholder="T-Shirt" />
                   </Form.Item>

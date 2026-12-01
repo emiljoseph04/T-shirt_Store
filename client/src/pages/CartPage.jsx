@@ -63,7 +63,7 @@ export default function CartPage() {
         Your Cart ({cartCount} {cartCount === 1 ? 'item' : 'items'})
       </Title>
 
-      <Row gutter={[28, 24]} align="top">
+      <Row gutter={[{ xs: 16, md: 28 }, { xs: 20, md: 24 }]} align="top">
         <Col xs={24} lg={16}>
           <Space direction="vertical" size={14} style={{ width: '100%' }}>
             {cartItems.map((item) => (
