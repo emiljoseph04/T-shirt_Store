@@ -107,6 +107,7 @@ export default function CartDrawer() {
                   loading={submitting}
                   icon={<WhatsAppOutlined />}
                   onClick={handleOrderOnWhatsApp}
+                  className="tactile-btn"
                   style={{
                     height: '48px',
                     borderRadius: '12px',

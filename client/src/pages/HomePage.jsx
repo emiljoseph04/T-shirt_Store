@@ -13,6 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import Hero from '../components/Hero';
+import RevealOnScroll from '../components/RevealOnScroll';
 import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 import { fetchProductsCached, getCachedProducts } from '../utils/productCache';
@@ -188,7 +189,7 @@ export default function HomePage() {
 
       {/* 3. Catalog Section with Filter Pills & Pro Product Cards */}
       <section id="collection" className="stone-textured-bg" style={{ padding: '56px 0 72px' }}>
-        <div className="page-container">
+        <RevealOnScroll className="page-container">
           <div
             style={{
               display: 'flex',
@@ -481,7 +482,7 @@ export default function HomePage() {
               })}
             </Row>
           )}
-        </div>
+        </RevealOnScroll>
       </section>
 
       {/* 4. Brand Craftsmanship Bento Grid */}
@@ -497,7 +498,7 @@ export default function HomePage() {
           borderBottom: '1px solid #E2E8F0',
         }}
       >
-        <div className="page-container" style={{ position: 'relative', zIndex: 1 }}>
+        <RevealOnScroll className="page-container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ marginBottom: '32px' }}>
             <Text
               style={{
@@ -721,12 +722,12 @@ export default function HomePage() {
               </motion.div>
             </Col>
           </Row>
-        </div>
+        </RevealOnScroll>
       </section>
 
       {/* 5. Instagram Lookbook Strip */}
       <section id="lookbook" className="stone-textured-bg" style={{ padding: '64px 0 76px' }}>
-        <div className="page-container">
+        <RevealOnScroll className="page-container">
           <div
             style={{
               display: 'flex',
@@ -823,7 +824,7 @@ export default function HomePage() {
               );
             })}
           </Row>
-        </div>
+        </RevealOnScroll>
       </section>
     </div>
   );

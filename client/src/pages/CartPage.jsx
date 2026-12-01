@@ -210,6 +210,7 @@ export default function CartPage() {
               loading={submitting}
               icon={<WhatsAppOutlined />}
               onClick={handleWhatsAppCheckout}
+              className="tactile-btn"
               style={{
                 height: '48px',
                 fontWeight: 800,

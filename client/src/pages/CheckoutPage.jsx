@@ -146,6 +146,7 @@ export default function CheckoutPage() {
             loading={submitting}
             icon={<WhatsAppOutlined />}
             onClick={handleWhatsAppCheckout}
+            className="tactile-btn"
             style={{
               height: '54px',
               fontSize: '16px',

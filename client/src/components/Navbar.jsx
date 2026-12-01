@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Drawer, Empty, Input, Modal, Spin, Typography } from 'antd';
 import {
   ArrowRightOutlined,
@@ -37,6 +37,19 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [catalog, setCatalog] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [bagPop, setBagPop] = useState(false);
+  const prevCartCountRef = useRef(cartCount);
+
+  useEffect(() => {
+    if (cartCount > prevCartCountRef.current) {
+      setBagPop(true);
+      const timer = setTimeout(() => setBagPop(false), 450);
+      prevCartCountRef.current = cartCount;
+      return () => clearTimeout(timer);
+    }
+    prevCartCountRef.current = cartCount;
+    return undefined;
+  }, [cartCount]);
 
   useEffect(() => {
     const syncAdminSession = () => {
@@ -227,7 +240,7 @@ export default function Navbar() {
               onClick={openDrawer}
               aria-label={`Open shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
               aria-current={isCartPage ? 'page' : undefined}
-              className="navbar-bag-btn"
+              className={`navbar-bag-btn tactile-btn ${bagPop ? 'bag-badge-pop' : ''}`}
               style={{
                 backgroundColor: isCartPage ? '#F0F4FF' : '#F8FAFC',
                 border: isCartPage ? '1px solid #C7D2FE' : '1px solid #E2E8F0',
@@ -241,6 +254,7 @@ export default function Navbar() {
                 count={cartCount}
                 showZero
                 color="#0B1E5B"
+                className={bagPop ? 'bag-badge-pop' : undefined}
                 style={{
                   color: '#FFFFFF',
                   fontWeight: 800,

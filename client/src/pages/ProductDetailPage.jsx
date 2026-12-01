@@ -535,6 +535,7 @@ export default function ProductDetailPage() {
                     icon={<ShoppingCartOutlined />}
                     disabled={isOutOfStock || !selectedSize || availableStock <= 0}
                     onClick={handleAddToCart}
+                    className="tactile-btn"
                     style={{
                       height: '54px',
                       fontSize: '16px',
@@ -554,6 +555,7 @@ export default function ProductDetailPage() {
                     icon={<WhatsAppOutlined />}
                     disabled={isOutOfStock || !selectedSize || availableStock <= 0}
                     onClick={handleBuyNowWhatsApp}
+                    className="tactile-btn"
                     style={{
                       height: '52px',
                       fontSize: '15px',

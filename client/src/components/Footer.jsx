@@ -125,18 +125,6 @@ export default function Footer() {
             >
               Returns
             </Button>
-            <Link
-              to="/admin"
-              style={{
-                color: '#0B1E5B',
-                paddingInline: '10px',
-                fontWeight: 700,
-                textDecoration: 'none',
-                fontSize: '14px',
-              }}
-            >
-              Admin Portal
-            </Link>
           </Space>
         </div>
 
