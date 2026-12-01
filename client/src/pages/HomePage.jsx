@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, Col, Empty, message, Row, Skeleton, Space, Typography } from 'antd';
+import { Button, Card, Col, Empty, Row, Skeleton, Typography } from 'antd';
 import {
   CheckCircleFilled,
   ExperimentOutlined,
@@ -13,11 +13,10 @@ import {
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import Hero from '../components/Hero';
+import ProductCard from '../components/ProductCard';
 import RevealOnScroll from '../components/RevealOnScroll';
-import { useCart } from '../context/CartContext';
 import { PLACEHOLDER_IMAGE, resolveImageUrl } from '../utils/imageUrl';
 import { fetchProductsCached, getCachedProducts } from '../utils/productCache';
-import { getProductVariants } from '../utils/productVariants';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -63,7 +62,6 @@ const LOOKBOOK_FALLBACKS = [
 ];
 
 export default function HomePage() {
-  const { addToCart } = useCart();
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState(() => getCachedProducts() || []);
   const [loading, setLoading] = useState(() => !getCachedProducts()?.length);
@@ -107,18 +105,9 @@ export default function HomePage() {
     [products, activeFilter]
   );
 
-  const heroImage = products[0]?.images?.[0] || null;
-
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleQuickAdd = (e, product, size) => {
-    e.preventDefault();
-    e.stopPropagation();
-    addToCart(product, size, 1, { openCartDrawer: true });
-    message.success(`${product.title} (${size}) added to your bag`);
   };
 
   return (
@@ -312,174 +301,11 @@ export default function HomePage() {
             </Card>
           ) : (
             <Row gutter={[{ xs: 12, sm: 18 }, { xs: 16, sm: 24 }]}>
-              {filteredProducts.map((product, index) => {
-                const variants = getProductVariants(product);
-                const totalStock = variants.reduce((acc, v) => acc + (v.stock || 0), 0);
-                const isLowStock = totalStock > 0 && totalStock <= 8;
-                const primaryImage = product.images?.[0];
-                const secondaryImage = product.images?.[1];
-
-                return (
-                  <Col key={product._id} xs={12} sm={12} md={8} lg={6} style={{ display: 'flex' }}>
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.12 }}
-                      transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.24) }}
-                      style={{ width: '100%', height: '100%', display: 'flex' }}
-                    >
-                      <div className="pro-product-card">
-                        <Link
-                          to={`/product/${product._id}`}
-                          style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                        >
-                          <div className="pro-card-media">
-                            {primaryImage ? (
-                              <>
-                                <img
-                                  src={resolveImageUrl(primaryImage, { width: 800 })}
-                                  alt={product.title}
-                                  className="pro-card-img-primary"
-                                  loading="lazy"
-                                  decoding="async"
-                                  onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src = PLACEHOLDER_IMAGE;
-                                  }}
-                                />
-                                {secondaryImage && (
-                                  <img
-                                    src={resolveImageUrl(secondaryImage, { width: 600 })}
-                                    alt={`${product.title} alternate angle`}
-                                    className="pro-card-img-secondary"
-                                    loading="lazy"
-                                    decoding="async"
-                                    onError={(e) => {
-                                      e.currentTarget.style.display = 'none';
-                                    }}
-                                  />
-                                )}
-                              </>
-                            ) : (
-                              <img
-                                src={PLACEHOLDER_IMAGE}
-                                alt={product.title}
-                                className="pro-card-img-primary"
-                                loading="lazy"
-                              />
-                            )}
-
-                            {/* Top-left Status Pill */}
-                            <span
-                              style={{
-                                position: 'absolute',
-                                top: '12px',
-                                left: '12px',
-                                zIndex: 2,
-                                padding: '4px 10px',
-                                borderRadius: '999px',
-                                fontSize: '10px',
-                                fontWeight: 800,
-                                letterSpacing: '0.07em',
-                                border:
-                                  totalStock === 0
-                                    ? '1px solid #0F172A'
-                                    : isLowStock
-                                    ? '1px solid #F59E0B'
-                                    : '1px solid #C7D2FE',
-                                backgroundColor:
-                                  totalStock === 0
-                                    ? '#0F172A'
-                                    : isLowStock
-                                    ? '#FEF3C7'
-                                    : '#F0F4FF',
-                                color:
-                                  totalStock === 0
-                                    ? '#FFFFFF'
-                                    : isLowStock
-                                    ? '#B45309'
-                                    : '#0B1E5B',
-                              }}
-                            >
-                              {totalStock === 0
-                                ? 'SOLD OUT'
-                                : isLowStock
-                                ? 'LOW STOCK'
-                                : 'NEW DROP'}
-                            </span>
-                          </div>
-                        </Link>
-
-                        <div className="pro-card-body">
-                          <Link
-                            to={`/product/${product._id}`}
-                            title={product.title}
-                            style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                          >
-                            <Text
-                              type="secondary"
-                              style={{
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                letterSpacing: '0.06em',
-                                textTransform: 'uppercase',
-                                display: 'block',
-                                marginBottom: '4px',
-                              }}
-                            >
-                              {product.category || 'T-Shirt'}
-                            </Text>
-                            <p className="pro-card-title">{product.title}</p>
-                          </Link>
-
-                          {/* Bottom Pinned Price & Quick-Add Sizes */}
-                          <div className="pro-card-bottom">
-                            <Link
-                              to={`/product/${product._id}`}
-                              style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                            >
-                              <Text
-                                strong
-                                style={{
-                                  fontSize: '18px',
-                                  fontWeight: 800,
-                                  color: '#0F172A',
-                                  display: 'block',
-                                  marginBottom: '12px',
-                                }}
-                              >
-                                ₹{Number(product.price).toLocaleString('en-IN')}
-                              </Text>
-                            </Link>
-
-                            <Text
-                              type="secondary"
-                              style={{ fontSize: '11px', display: 'block', marginBottom: '6px' }}
-                            >
-                              Quick Add Size
-                            </Text>
-                            <div className="pro-quick-sizes">
-                              {variants.map(({ size, stock }) => (
-                                <button
-                                  key={size}
-                                  type="button"
-                                  disabled={stock <= 0}
-                                  title={stock > 0 ? `${size} • ${stock} left` : `${size} • Sold Out`}
-                                  onClick={(e) => handleQuickAdd(e, product, size)}
-                                  className="quick-size-pill"
-                                  aria-label={`Quick add ${product.title} size ${size}`}
-                                >
-                                  {size}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </Col>
-                );
-              })}
+              {filteredProducts.map((product, index) => (
+                <Col key={product._id} xs={12} sm={12} md={8} lg={6} style={{ display: 'flex' }}>
+                  <ProductCard product={product} index={index} />
+                </Col>
+              ))}
             </Row>
           )}
         </RevealOnScroll>

@@ -908,19 +908,20 @@ img {
 }
 
 .pro-card-body {
-  padding: 11px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   flex: 1;
+  justify-content: space-between;
 }
 
 .pro-card-title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink-slate);
-  line-height: 1.38;
-  min-height: 36px;
-  margin: 0;
+  line-height: 1.35;
+  min-height: 2.6rem;
+  margin: 0 0 10px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -936,19 +937,32 @@ img {
   .pro-card-title {
     font-size: 15px;
     line-height: 1.4;
-    min-height: 44px;
+    min-height: 2.75rem;
+    margin-bottom: 12px;
   }
 }
 
-.pro-card-bottom {
+.pro-card-footer {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.pro-quick-sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.pro-card-view-sizes {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--royal-blue);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.pro-product-card:hover .pro-card-view-sizes {
+  transform: translateX(2px);
 }
 
 .pro-card-img-primary,
