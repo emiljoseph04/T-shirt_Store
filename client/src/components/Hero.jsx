@@ -49,26 +49,26 @@ export default function Hero({ products = [], scrollToSection }) {
             textAlign: 'center',
           }}
         >
-          <SkinOutlined style={{ fontSize: isMobile ? '48px' : '68px', color: '#C8FF00', marginBottom: '10px' }} />
+          <SkinOutlined style={{ fontSize: isMobile ? '48px' : '68px', color: '#1D4ED8', marginBottom: '10px' }} />
           <Text
             className="font-display"
-            style={{ color: '#FAFAFA', fontSize: isMobile ? '18px' : '24px', fontWeight: 800, letterSpacing: '0.08em' }}
+            style={{ color: '#0F172A', fontSize: isMobile ? '18px' : '24px', fontWeight: 800, letterSpacing: '0.08em' }}
           >
             RAWTHREAD 01
           </Text>
-          <Text style={{ color: 'rgba(250, 250, 250, 0.6)', fontSize: '12px', marginTop: '4px' }}>
+          <Text style={{ color: '#475569', fontSize: '12px', marginTop: '4px' }}>
             240 GSM Studio Fit
           </Text>
         </div>
       )}
 
-      {/* Subtle Dark Vignette */}
+      {/* Subtle Bottom Vignette */}
       <div className="hero-showcase-vignette" aria-hidden="true" />
 
       {/* Top Spec Pills */}
       <div className="hero-showcase-top-pills">
-        <span className="hero-pill-lime">240 GSM</span>
-        <span className="hero-pill-charcoal">BOXY FIT</span>
+        <span className="hero-pill-royal">240 GSM</span>
+        <span className="hero-pill-light">BOXY FIT</span>
       </div>
 
       {/* Bottom Featured Drop Bar */}
@@ -76,7 +76,7 @@ export default function Hero({ products = [], scrollToSection }) {
         <div style={{ minWidth: 0 }}>
           <span
             style={{
-              color: '#C8FF00',
+              color: '#1D4ED8',
               fontSize: '10px',
               fontWeight: 800,
               letterSpacing: '0.08em',
@@ -87,7 +87,7 @@ export default function Hero({ products = [], scrollToSection }) {
           </span>
           <span
             style={{
-              color: '#FAFAFA',
+              color: '#0F172A',
               fontWeight: 700,
               fontSize: isMobile ? '13px' : '14px',
               display: 'block',
@@ -140,9 +140,9 @@ export default function Hero({ products = [], scrollToSection }) {
             <h1 className="hero-headline">
               CLEAN
               <br />
-              STREETWEAR.
+              <span style={{ whiteSpace: 'nowrap' }}>STREETWEAR.</span>
               <br />
-              <span style={{ color: '#C8FF00' }}>BUILT HEAVY.</span>
+              <span style={{ color: '#1D4ED8' }}>BUILT HEAVY.</span>
             </h1>
 
             <p className="hero-subtitle">
@@ -177,12 +177,7 @@ export default function Hero({ products = [], scrollToSection }) {
             <div className="hero-spec-strip" role="list" aria-label="Brand specifications">
               {HERO_SPECS.map((spec) => (
                 <div key={spec.value} className="hero-spec-cell" role="listitem">
-                  <span
-                    className="hero-spec-value"
-                    style={{ color: spec.accent ? '#C8FF00' : '#FAFAFA' }}
-                  >
-                    {spec.value}
-                  </span>
+                  <span className="hero-spec-value">{spec.value}</span>
                   <span className="hero-spec-label">{spec.label}</span>
                 </div>
               ))}

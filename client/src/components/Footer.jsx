@@ -52,11 +52,11 @@ export default function Footer() {
   return (
     <footer
       style={{
-        backgroundColor: '#0B0B0D',
-        color: '#FFFFFF',
+        backgroundColor: '#F8FAFC',
+        color: '#0F172A',
         padding: '48px 0 30px',
         marginTop: 'auto',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        borderTop: '1px solid #E2E8F0',
       }}
     >
       <div className="page-container">
@@ -76,6 +76,7 @@ export default function Footer() {
                 fontWeight: 800,
                 fontSize: '20px',
                 letterSpacing: '0.08em',
+                color: '#0F172A',
                 marginBottom: '8px',
                 display: 'flex',
                 alignItems: 'center',
@@ -85,18 +86,19 @@ export default function Footer() {
               <span>RAWTHREAD</span>
               <span
                 style={{
-                  backgroundColor: '#CCFF00',
-                  color: '#0B0B0D',
+                  backgroundColor: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  color: '#1D4ED8',
                   fontSize: '10px',
                   fontWeight: 800,
-                  padding: '2px 7px',
+                  padding: '2px 8px',
                   borderRadius: '999px',
                 }}
               >
                 240 GSM
               </span>
             </div>
-            <Text style={{ color: 'rgba(255, 255, 255, 0.68)', fontSize: '14px', lineHeight: 1.65 }}>
+            <Text style={{ color: '#475569', fontSize: '14px', lineHeight: 1.65 }}>
               Heavyweight 240 GSM combed cotton streetwear tees engineered for everyday drape, enzyme-washed softness, and instant WhatsApp orders.
             </Text>
           </div>
@@ -105,7 +107,7 @@ export default function Footer() {
             <Link
               to="/track-order"
               style={{
-                color: '#CCFF00',
+                color: '#1D4ED8',
                 paddingInline: '10px',
                 fontWeight: 700,
                 textDecoration: 'none',
@@ -117,28 +119,28 @@ export default function Footer() {
             <Button
               type="text"
               onClick={() => setActiveModal('contact')}
-              style={{ color: '#FFFFFF', paddingInline: '10px', fontWeight: 600 }}
+              style={{ color: '#0F172A', paddingInline: '10px', fontWeight: 600 }}
             >
               Contact
             </Button>
             <Button
               type="text"
               onClick={() => setActiveModal('shipping')}
-              style={{ color: '#FFFFFF', paddingInline: '10px', fontWeight: 600 }}
+              style={{ color: '#0F172A', paddingInline: '10px', fontWeight: 600 }}
             >
               Shipping
             </Button>
             <Button
               type="text"
               onClick={() => setActiveModal('returns')}
-              style={{ color: '#FFFFFF', paddingInline: '10px', fontWeight: 600 }}
+              style={{ color: '#0F172A', paddingInline: '10px', fontWeight: 600 }}
             >
               Returns
             </Button>
           </Space>
         </div>
 
-        <Divider style={{ borderColor: 'rgba(255, 255, 255, 0.1)', margin: '28px 0 18px' }} />
+        <Divider style={{ borderColor: '#E2E8F0', margin: '28px 0 18px' }} />
 
         <div
           style={{
@@ -149,13 +151,13 @@ export default function Footer() {
             gap: '12px',
           }}
         >
-          <Text style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '13px' }}>
+          <Text style={{ color: '#64748B', fontSize: '13px' }}>
             © {new Date().getFullYear()} RAWTHREAD Men&apos;s Streetwear. All rights reserved.
           </Text>
           <Link
             to="/admin"
             style={{
-              color: 'rgba(255, 255, 255, 0.42)',
+              color: '#64748B',
               fontSize: '12px',
               textDecoration: 'none',
             }}

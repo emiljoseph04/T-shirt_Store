@@ -45,15 +45,16 @@ export default function AdminLogin() {
         style={{
           width: '100%',
           maxWidth: '420px',
-          borderRadius: '14px',
-          border: '1px solid #E5E3DC',
+          borderRadius: '16px',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 14px 36px rgba(15, 23, 42, 0.06)',
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <Title level={2} style={{ marginBottom: '4px' }}>
+          <Title level={2} style={{ marginBottom: '4px', color: '#0F172A' }}>
             Admin Portal
           </Title>
-          <Text type="secondary">Sign in to manage T-shirts, stock, and UPI orders</Text>
+          <Text type="secondary">Sign in to manage T-shirts, stock, and WhatsApp orders</Text>
         </div>
 
         <Form

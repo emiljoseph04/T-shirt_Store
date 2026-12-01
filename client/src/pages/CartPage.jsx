@@ -69,7 +69,7 @@ export default function CartPage() {
             {cartItems.map((item) => (
               <Card
                 key={`${item.productId}_${item.size}`}
-                style={{ borderRadius: '12px', border: '1px solid #E5E3DC' }}
+                style={{ borderRadius: '12px', border: '1px solid #E2E8F0' }}
                 styles={{ body: { padding: '16px' } }}
               >
                 <div
@@ -95,7 +95,7 @@ export default function CartPage() {
                         height: '102px',
                         objectFit: 'cover',
                         borderRadius: '8px',
-                        backgroundColor: '#ECEAE4',
+                        backgroundColor: '#F1F5F9',
                       }}
                     />
                   </Link>
@@ -104,7 +104,7 @@ export default function CartPage() {
                     <Link
                       to={`/product/${item.productId}`}
                       style={{
-                        color: '#151515',
+                        color: '#0F172A',
                         fontWeight: 700,
                         fontSize: '16px',
                         textDecoration: 'none',
@@ -172,12 +172,12 @@ export default function CartPage() {
           <Card
             style={{
               borderRadius: '14px',
-              border: '1px solid #E5E3DC',
+              border: '1px solid #E2E8F0',
               position: 'sticky',
               top: '84px',
             }}
           >
-            <Title level={3} style={{ marginTop: 0, marginBottom: '16px' }}>
+            <Title level={3} style={{ marginTop: 0, marginBottom: '16px', color: '#0F172A' }}>
               Order Summary
             </Title>
 
@@ -187,7 +187,7 @@ export default function CartPage() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
               <Text type="secondary">Shipping (WhatsApp Confirmed)</Text>
-              <Text strong style={{ color: '#188038' }}>
+              <Text strong style={{ color: '#15803D' }}>
                 FREE
               </Text>
             </div>
@@ -195,10 +195,10 @@ export default function CartPage() {
             <Divider style={{ margin: '14px 0' }} />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <Text strong style={{ fontSize: '17px' }}>
+              <Text strong style={{ fontSize: '17px', color: '#0F172A' }}>
                 Total
               </Text>
-              <Text strong style={{ fontSize: '20px' }}>
+              <Text strong style={{ fontSize: '20px', color: '#0F172A' }}>
                 ₹{cartTotal.toLocaleString('en-IN')}
               </Text>
             </div>
@@ -214,9 +214,9 @@ export default function CartPage() {
                 height: '48px',
                 fontWeight: 800,
                 borderRadius: '12px',
-                backgroundColor: '#25D366',
-                borderColor: '#25D366',
-                color: '#09090B',
+                backgroundColor: '#1D4ED8',
+                borderColor: '#1D4ED8',
+                color: '#FFFFFF',
               }}
             >
               Order on WhatsApp →

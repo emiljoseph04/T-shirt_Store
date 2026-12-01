@@ -55,10 +55,10 @@ const matchesFilter = (product, filterKey) => {
 };
 
 const LOOKBOOK_FALLBACKS = [
-  { tag: '@arjun.fit', caption: 'Obsidian Boxy Tee — Bandra, Mumbai', bg: 'linear-gradient(135deg, #161822 0%, #365CF5 100%)' },
-  { tag: '@kabir_raw', caption: '240 GSM Charcoal Drop — Indiranagar, BLR', bg: 'linear-gradient(135deg, #1A1A1D 0%, #2E3244 100%)' },
-  { tag: '@rohan.streets', caption: 'Off-White Oversized Cut — Hauz Khas, DEL', bg: 'linear-gradient(135deg, #22232A 0%, #4357AD 100%)' },
-  { tag: '@dev.archive', caption: 'Studio Night Drop — Koregaon Park, PUN', bg: 'linear-gradient(135deg, #0B0B0D 0%, #1F2B6C 100%)' },
+  { tag: '@arjun.fit', caption: 'Royal Boxy Tee — Bandra, Mumbai', bg: 'linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%)' },
+  { tag: '@kabir_raw', caption: '240 GSM Heavy Drop — Indiranagar, BLR', bg: 'linear-gradient(135deg, #1E293B 0%, #3B82F6 100%)' },
+  { tag: '@rohan.streets', caption: 'Crisp White Oversized Cut — Hauz Khas, DEL', bg: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)' },
+  { tag: '@dev.archive', caption: 'Studio Archive Drop — Koregaon Park, PUN', bg: 'linear-gradient(135deg, #0F172A 0%, #1E40AF 100%)' },
 ];
 
 export default function HomePage() {
@@ -152,11 +152,11 @@ export default function HomePage() {
                         fontSize: '12px',
                         fontWeight: 800,
                         letterSpacing: '0.12em',
-                        color: idx % 2 === 0 ? '#FFFFFF' : '#CCFF00',
+                        color: idx % 2 === 0 ? '#0F172A' : '#1D4ED8',
                       }}
                     >
                       <span>{text}</span>
-                      <span style={{ color: '#C8FF00' }}>•</span>
+                      <span style={{ color: '#1D4ED8' }}>•</span>
                     </span>
                   ))}
                 </div>
@@ -169,10 +169,10 @@ export default function HomePage() {
             onClick={() => setMarqueePlaying((p) => !p)}
             aria-label={marqueePlaying ? 'Pause scrolling announcement bar' : 'Play scrolling announcement bar'}
             style={{
-              background: '#16161A',
+              background: '#FFFFFF',
               border: 'none',
-              borderLeft: '1px solid rgba(255,255,255,0.12)',
-              color: '#FFFFFF',
+              borderLeft: '1px solid #E2E8F0',
+              color: '#0F172A',
               padding: '12px 14px',
               cursor: 'pointer',
               display: 'inline-flex',
@@ -202,7 +202,7 @@ export default function HomePage() {
             <div>
               <Text
                 style={{
-                  color: '#09090B',
+                  color: '#1D4ED8',
                   fontSize: '12px',
                   fontWeight: 800,
                   letterSpacing: '0.1em',
@@ -213,13 +213,13 @@ export default function HomePage() {
               >
                 CURATED ARCHIVE
               </Text>
-              <Title level={2} style={{ margin: 0, fontSize: 'clamp(1.65rem, 3vw, 2.25rem)' }}>
+              <Title level={2} style={{ margin: 0, color: '#0F172A', fontSize: 'clamp(1.65rem, 3vw, 2.25rem)' }}>
                 Latest Drops
               </Title>
             </div>
 
             {!loading && (
-              <Text strong style={{ color: '#595959', fontSize: '14px' }}>
+              <Text strong style={{ color: '#475569', fontSize: '14px' }}>
                 Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'Style' : 'Styles'}
               </Text>
             )}
@@ -248,9 +248,9 @@ export default function HomePage() {
                   style={{
                     position: 'relative',
                     border: '1px solid',
-                    borderColor: isActive ? '#0B0B0D' : '#D9D6CD',
-                    backgroundColor: 'transparent',
-                    color: isActive ? '#FFFFFF' : '#151515',
+                    borderColor: isActive ? '#1D4ED8' : '#CBD5E1',
+                    backgroundColor: isActive ? 'transparent' : '#FFFFFF',
+                    color: isActive ? '#FFFFFF' : '#0F172A',
                     padding: '9px 18px',
                     borderRadius: '999px',
                     fontSize: '13px',
@@ -267,7 +267,7 @@ export default function HomePage() {
                         position: 'absolute',
                         inset: 0,
                         borderRadius: '999px',
-                        backgroundColor: '#0B0B0D',
+                        backgroundColor: '#1D4ED8',
                         zIndex: 0,
                       }}
                     />
@@ -382,14 +382,24 @@ export default function HomePage() {
                                 fontSize: '10px',
                                 fontWeight: 800,
                                 letterSpacing: '0.07em',
+                                border:
+                                  totalStock === 0
+                                    ? '1px solid #0F172A'
+                                    : isLowStock
+                                    ? '1px solid #F59E0B'
+                                    : '1px solid #BFDBFE',
                                 backgroundColor:
                                   totalStock === 0
-                                    ? '#09090B'
+                                    ? '#0F172A'
                                     : isLowStock
-                                    ? '#121215'
-                                    : '#C8FF00',
+                                    ? '#FEF3C7'
+                                    : '#EFF6FF',
                                 color:
-                                  totalStock === 0 || isLowStock ? '#FAFAFA' : '#09090B',
+                                  totalStock === 0
+                                    ? '#FFFFFF'
+                                    : isLowStock
+                                    ? '#B45309'
+                                    : '#1D4ED8',
                               }}
                             >
                               {totalStock === 0
@@ -434,7 +444,7 @@ export default function HomePage() {
                                 style={{
                                   fontSize: '18px',
                                   fontWeight: 800,
-                                  color: '#0B0B0D',
+                                  color: '#0F172A',
                                   display: 'block',
                                   marginBottom: '12px',
                                 }}
@@ -480,33 +490,20 @@ export default function HomePage() {
       <section
         id="craftsmanship"
         style={{
-          backgroundColor: '#09090B',
-          color: '#FAFAFA',
+          backgroundColor: '#FFFFFF',
+          color: '#0F172A',
           padding: '68px 0',
           position: 'relative',
           overflow: 'hidden',
+          borderTop: '1px solid #E2E8F0',
+          borderBottom: '1px solid #E2E8F0',
         }}
       >
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: '20%',
-            right: '-100px',
-            width: '360px',
-            height: '360px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(200, 255, 0, 0.08) 0%, transparent 70%)',
-            filter: 'blur(36px)',
-            pointerEvents: 'none',
-          }}
-        />
-
         <div className="page-container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ marginBottom: '32px' }}>
             <Text
               style={{
-                color: '#C8FF00',
+                color: '#1D4ED8',
                 fontSize: '12px',
                 fontWeight: 800,
                 letterSpacing: '0.1em',
@@ -517,7 +514,7 @@ export default function HomePage() {
             >
               CRAFT &amp; STANDARDS
             </Text>
-            <Title level={2} style={{ color: '#FAFAFA', margin: 0, fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
+            <Title level={2} style={{ color: '#0F172A', margin: 0, fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
               Engineered Like Luxury Armor.
             </Title>
           </div>
@@ -534,8 +531,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '30px',
-                  background: 'linear-gradient(135deg, #121215 0%, #1B1B20 100%)',
-                  border: '1px solid rgba(200, 255, 0, 0.28)',
+                  background: 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%)',
+                  border: '1px solid #BFDBFE',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -548,8 +545,8 @@ export default function HomePage() {
                       width: '46px',
                       height: '46px',
                       borderRadius: '14px',
-                      backgroundColor: '#C8FF00',
-                      color: '#09090B',
+                      backgroundColor: '#1D4ED8',
+                      color: '#FFFFFF',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -560,8 +557,8 @@ export default function HomePage() {
                   </span>
                   <span
                     style={{
-                      backgroundColor: '#C8FF00',
-                      color: '#09090B',
+                      backgroundColor: '#1D4ED8',
+                      color: '#FFFFFF',
                       fontSize: '11px',
                       fontWeight: 800,
                       padding: '4px 10px',
@@ -573,10 +570,10 @@ export default function HomePage() {
                 </div>
 
                 <div style={{ marginTop: '24px' }}>
-                  <Title level={3} style={{ color: '#FAFAFA', marginBottom: '8px' }}>
+                  <Title level={3} style={{ color: '#0F172A', marginBottom: '8px' }}>
                     240 GSM Heavyweight Loopknit
                   </Title>
-                  <Paragraph style={{ color: 'rgba(250,250,250,0.75)', margin: 0 }}>
+                  <Paragraph style={{ color: '#475569', margin: 0 }}>
                     Knitted from high-density 100% combed cotton yarns so your collar stays ribbed, shoulders stay structured, and the drape holds all day.
                   </Paragraph>
                 </div>
@@ -594,8 +591,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '28px',
-                  backgroundColor: '#121215',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -607,8 +604,9 @@ export default function HomePage() {
                     width: '46px',
                     height: '46px',
                     borderRadius: '14px',
-                    backgroundColor: 'rgba(200, 255, 0, 0.14)',
-                    color: '#C8FF00',
+                    backgroundColor: '#EFF6FF',
+                    border: '1px solid #BFDBFE',
+                    color: '#1D4ED8',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -618,10 +616,10 @@ export default function HomePage() {
                   <ExperimentOutlined />
                 </span>
                 <div style={{ marginTop: '22px' }}>
-                  <Title level={3} style={{ color: '#FAFAFA', marginBottom: '8px' }}>
+                  <Title level={3} style={{ color: '#0F172A', marginBottom: '8px' }}>
                     Pre-Shrunk &amp; Enzyme Washed
                   </Title>
-                  <Paragraph style={{ color: 'rgba(250,250,250,0.7)', margin: 0 }}>
+                  <Paragraph style={{ color: '#475569', margin: 0 }}>
                     Bio-washed finish eliminates pilling and post-wash shrinkage while keeping the handfeel soft against skin.
                   </Paragraph>
                 </div>
@@ -639,8 +637,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '28px',
-                  backgroundColor: '#121215',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -652,8 +650,9 @@ export default function HomePage() {
                     width: '46px',
                     height: '46px',
                     borderRadius: '14px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#FAFAFA',
+                    backgroundColor: '#EFF6FF',
+                    border: '1px solid #BFDBFE',
+                    color: '#1D4ED8',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -663,17 +662,17 @@ export default function HomePage() {
                   <RocketOutlined />
                 </span>
                 <div style={{ marginTop: '22px' }}>
-                  <Title level={3} style={{ color: '#FAFAFA', marginBottom: '8px' }}>
+                  <Title level={3} style={{ color: '#0F172A', marginBottom: '8px' }}>
                     48-Hour Express Dispatch
                   </Title>
-                  <Paragraph style={{ color: 'rgba(250,250,250,0.7)', margin: 0 }}>
+                  <Paragraph style={{ color: '#475569', margin: 0 }}>
                     Verified orders ship out fast with tracked pan-India courier delivery and free express shipping across India.
                   </Paragraph>
                 </div>
               </motion.div>
             </Col>
 
-            {/* Card 4: Wide Instant UPI Card */}
+            {/* Card 4: Wide Instant WhatsApp Card */}
             <Col xs={24} md={14}>
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -684,8 +683,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '30px',
-                  background: 'linear-gradient(135deg, #121215 0%, #1B1B20 100%)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  background: 'linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%)',
+                  border: '1px solid #BFDBFE',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -698,8 +697,8 @@ export default function HomePage() {
                       width: '46px',
                       height: '46px',
                       borderRadius: '14px',
-                      backgroundColor: '#C8FF00',
-                      color: '#09090B',
+                      backgroundColor: '#1D4ED8',
+                      color: '#FFFFFF',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -708,16 +707,16 @@ export default function HomePage() {
                   >
                     <SafetyCertificateOutlined />
                   </span>
-                  <span style={{ color: '#C8FF00', fontSize: '12px', fontWeight: 700 }}>
+                  <span style={{ color: '#1D4ED8', fontSize: '12px', fontWeight: 800 }}>
                     <CheckCircleFilled /> CHAT TO CONFIRM &amp; PAY
                   </span>
                 </div>
 
                 <div style={{ marginTop: '22px' }}>
-                  <Title level={3} style={{ color: '#FAFAFA', marginBottom: '8px' }}>
+                  <Title level={3} style={{ color: '#0F172A', marginBottom: '8px' }}>
                     Instant WhatsApp Order
                   </Title>
-                  <Paragraph style={{ color: 'rgba(250,250,250,0.75)', margin: 0 }}>
+                  <Paragraph style={{ color: '#475569', margin: 0 }}>
                     Instant WhatsApp order — chat to confirm &amp; pay. Add your drop to bag, tap Order on WhatsApp with your items pre-filled, and confirm delivery right in chat.
                   </Paragraph>
                 </div>
@@ -743,7 +742,7 @@ export default function HomePage() {
             <div>
               <Text
                 style={{
-                  color: '#09090B',
+                  color: '#1D4ED8',
                   fontSize: '12px',
                   fontWeight: 800,
                   letterSpacing: '0.1em',
@@ -754,7 +753,7 @@ export default function HomePage() {
               >
                 COMMUNITY ARCHIVE
               </Text>
-              <Title level={2} style={{ margin: 0, fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
+              <Title level={2} style={{ margin: 0, color: '#0F172A', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
                 WORN ON THE STREET — @RAWTHREAD
               </Title>
             </div>
@@ -763,7 +762,13 @@ export default function HomePage() {
               icon={<InstagramOutlined />}
               size="large"
               onClick={() => scrollToSection('collection')}
-              style={{ borderRadius: '12px', fontWeight: 700 }}
+              style={{
+                borderRadius: '12px',
+                fontWeight: 700,
+                borderColor: '#CBD5E1',
+                color: '#0F172A',
+                backgroundColor: '#FFFFFF',
+              }}
             >
               Tag @rawthread
             </Button>
@@ -800,7 +805,7 @@ export default function HomePage() {
                         <div className="lookbook-overlay">
                           <span
                             style={{
-                              color: '#CCFF00',
+                              color: '#93C5FD',
                               fontSize: '11px',
                               fontWeight: 800,
                               letterSpacing: '0.06em',

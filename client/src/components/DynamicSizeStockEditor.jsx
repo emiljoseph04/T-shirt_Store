@@ -79,13 +79,13 @@ export default function DynamicSizeStockEditor({ value = [], onChange }) {
   return (
     <div
       style={{
-        border: '1px solid #E3E1DA',
+        border: '1px solid #E2E8F0',
         borderRadius: '12px',
         padding: '14px',
-        backgroundColor: '#FAF9F6',
+        backgroundColor: '#F8FAFC',
       }}
     >
-      <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px' }}>
+      <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#0F172A' }}>
         Sizes &amp; Stock Quantities
       </Text>
 
@@ -101,9 +101,9 @@ export default function DynamicSizeStockEditor({ value = [], onChange }) {
               style={{
                 borderRadius: '8px',
                 fontWeight: 700,
-                backgroundColor: isActive ? '#09090B' : '#FFFFFF',
-                borderColor: isActive ? '#09090B' : '#D6D4CC',
-                color: isActive ? '#C8FF00' : '#151515',
+                backgroundColor: isActive ? '#1D4ED8' : '#FFFFFF',
+                borderColor: isActive ? '#1D4ED8' : '#CBD5E1',
+                color: isActive ? '#FFFFFF' : '#0F172A',
               }}
             >
               {size}
@@ -141,26 +141,34 @@ export default function DynamicSizeStockEditor({ value = [], onChange }) {
           }}
         >
           {activeList.map(({ size, stock }) => (
-            <div
-              key={size}
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E3E1DA',
-                borderRadius: '10px',
-                padding: '8px 10px',
-              }}
-            >
               <div
+                key={size}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '6px',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: '10px',
+                  padding: '8px 10px',
                 }}
               >
-                <Tag color="#09090B" style={{ margin: 0, fontWeight: 700 }}>
-                  {size}
-                </Tag>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <Tag
+                    style={{
+                      margin: 0,
+                      fontWeight: 700,
+                      backgroundColor: '#EFF6FF',
+                      borderColor: '#BFDBFE',
+                      color: '#1D4ED8',
+                    }}
+                  >
+                    {size}
+                  </Tag>
                 <button
                   type="button"
                   onClick={() => removeSize(size)}

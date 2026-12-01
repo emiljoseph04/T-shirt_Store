@@ -606,9 +606,9 @@ export default function AdminDashboard() {
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            backgroundColor: '#25D366',
-            borderColor: '#25D366',
-            color: '#0B0B0D',
+            backgroundColor: '#1D4ED8',
+            borderColor: '#1D4ED8',
+            color: '#FFFFFF',
             fontWeight: 700,
           }}
         >
@@ -630,7 +630,7 @@ export default function AdminDashboard() {
         <Space direction="vertical" size={24} style={{ width: '100%' }}>
           <Card
             title="Add New T-Shirt"
-            style={{ borderRadius: '14px', border: '1px solid #E3E1DA' }}
+            style={{ borderRadius: '14px', border: '1px solid #E2E8F0' }}
           >
             <Form
               form={addForm}
@@ -720,7 +720,7 @@ export default function AdminDashboard() {
                 Refresh
               </Button>
             }
-            style={{ borderRadius: '14px', border: '1px solid #E3E1DA' }}
+            style={{ borderRadius: '14px', border: '1px solid #E2E8F0' }}
           >
             <div className="admin-table-scroll" role="region" aria-label="Products table" tabIndex={0}>
               <Table
@@ -751,7 +751,7 @@ export default function AdminDashboard() {
               Refresh
             </Button>
           }
-          style={{ borderRadius: '14px', border: '1px solid #E3E1DA' }}
+          style={{ borderRadius: '14px', border: '1px solid #E2E8F0' }}
         >
           <div className="admin-table-scroll" role="region" aria-label="Orders table" tabIndex={0}>
             <Table
@@ -823,10 +823,10 @@ export default function AdminDashboard() {
                   <div
                     key={imgUrl + idx}
                     style={{
-                      border: '1px solid #E3E1DA',
+                      border: '1px solid #E2E8F0',
                       borderRadius: '10px',
                       padding: '6px',
-                      backgroundColor: '#FAF9F6',
+                      backgroundColor: '#F8FAFC',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',

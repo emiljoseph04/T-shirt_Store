@@ -57,8 +57,9 @@ export default function CartDrawer() {
           </span>
           <span
             style={{
-              backgroundColor: '#C8FF00',
-              color: '#09090B',
+              backgroundColor: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              color: '#1D4ED8',
               borderRadius: '999px',
               padding: '2px 9px',
               fontSize: '12px',
@@ -75,23 +76,23 @@ export default function CartDrawer() {
       width={420}
       styles={{
         wrapper: { maxWidth: '100vw' },
-        body: { padding: '16px 20px', backgroundColor: '#F4F3EF' },
-        footer: { padding: '16px 20px', backgroundColor: '#FFFFFF', borderTop: '1px solid #E3E1DA' },
+        body: { padding: '16px 20px', backgroundColor: '#F8FAFC' },
+        footer: { padding: '16px 20px', backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0' },
       }}
       footer={
         cartItems.length > 0 ? (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
               <Text type="secondary">Shipping (WhatsApp Confirmed)</Text>
-              <Text strong style={{ color: '#188038' }}>
+              <Text strong style={{ color: '#15803D' }}>
                 FREE
               </Text>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <Text strong style={{ fontSize: '16px' }}>
+              <Text strong style={{ fontSize: '16px', color: '#0F172A' }}>
                 Subtotal
               </Text>
-              <Title level={4} style={{ margin: 0 }}>
+              <Title level={4} style={{ margin: 0, color: '#0F172A' }}>
                 ₹{cartTotal.toLocaleString('en-IN')}
               </Title>
             </div>
@@ -109,9 +110,9 @@ export default function CartDrawer() {
                     height: '48px',
                     borderRadius: '12px',
                     fontWeight: 800,
-                    backgroundColor: '#25D366',
-                    borderColor: '#25D366',
-                    color: '#09090B',
+                    backgroundColor: '#1D4ED8',
+                    borderColor: '#1D4ED8',
+                    color: '#FFFFFF',
                   }}
                 >
                   Order on WhatsApp →
@@ -156,7 +157,7 @@ export default function CartDrawer() {
                 transition={{ duration: 0.22 }}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  border: '1px solid #E3E1DA',
+                  border: '1px solid #E2E8F0',
                   borderRadius: '16px',
                   padding: '12px',
                   display: 'flex',
@@ -178,7 +179,7 @@ export default function CartDrawer() {
                     height: '84px',
                     objectFit: 'cover',
                     borderRadius: '10px',
-                    backgroundColor: '#EAE8E1',
+                    backgroundColor: '#F1F5F9',
                     flexShrink: 0,
                   }}
                 />

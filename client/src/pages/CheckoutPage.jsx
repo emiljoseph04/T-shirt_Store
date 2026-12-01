@@ -47,15 +47,16 @@ export default function CheckoutPage() {
         <Card
           style={{
             borderRadius: '24px',
-            border: '1px solid #E3E1DA',
-            boxShadow: '0 16px 40px rgba(9, 9, 11, 0.06)',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 16px 40px rgba(15, 23, 42, 0.06)',
           }}
         >
           <span
             style={{
               display: 'inline-block',
-              backgroundColor: '#C8FF00',
-              color: '#09090B',
+              backgroundColor: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              color: '#1D4ED8',
               fontSize: '11px',
               fontWeight: 800,
               letterSpacing: '0.08em',
@@ -130,10 +131,10 @@ export default function CheckoutPage() {
             </Text>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
-            <Text strong style={{ fontSize: '17px' }}>
+            <Text strong style={{ fontSize: '17px', color: '#0F172A' }}>
               Total Amount
             </Text>
-            <Text strong style={{ fontSize: '22px', color: '#09090B' }}>
+            <Text strong style={{ fontSize: '22px', color: '#0F172A' }}>
               ₹{cartTotal.toLocaleString('en-IN')}
             </Text>
           </div>
@@ -150,9 +151,9 @@ export default function CheckoutPage() {
               fontSize: '16px',
               fontWeight: 800,
               borderRadius: '14px',
-              backgroundColor: '#25D366',
-              borderColor: '#25D366',
-              color: '#09090B',
+              backgroundColor: '#1D4ED8',
+              borderColor: '#1D4ED8',
+              color: '#FFFFFF',
               marginBottom: '12px',
             }}
           >
@@ -163,7 +164,7 @@ export default function CheckoutPage() {
             type="link"
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/cart')}
-            style={{ paddingLeft: 0, color: '#151515', fontWeight: 700 }}
+            style={{ paddingLeft: 0, color: '#0F172A', fontWeight: 700 }}
           >
             Back to Bag
           </Button>

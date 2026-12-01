@@ -274,8 +274,8 @@ export default function ProductDetailPage() {
                     position: 'absolute',
                     top: '16px',
                     left: '16px',
-                    backgroundColor: '#CCFF00',
-                    color: '#0B0B0D',
+                    backgroundColor: '#1D4ED8',
+                    color: '#FFFFFF',
                     fontSize: '11px',
                     fontWeight: 800,
                     padding: '5px 11px',
@@ -328,20 +328,29 @@ export default function ProductDetailPage() {
             <Card
               style={{
                 borderRadius: '24px',
-                border: '1px solid #E3E1DA',
+                border: '1px solid #E2E8F0',
                 padding: '10px',
                 marginBottom: '20px',
               }}
             >
               <Space size={8} wrap style={{ marginBottom: '14px' }}>
-                <Tag color="#0B0B0D" style={{ fontWeight: 700, borderRadius: '999px', paddingInline: 12 }}>
+                <Tag
+                  style={{
+                    backgroundColor: '#F1F5F9',
+                    color: '#0F172A',
+                    borderColor: '#E2E8F0',
+                    fontWeight: 700,
+                    borderRadius: '999px',
+                    paddingInline: 12,
+                  }}
+                >
                   {product.category || 'T-Shirt'}
                 </Tag>
                 <Tag
                   style={{
-                    backgroundColor: '#C8FF00',
-                    color: '#09090B',
-                    borderColor: '#C8FF00',
+                    backgroundColor: '#EFF6FF',
+                    color: '#1D4ED8',
+                    borderColor: '#BFDBFE',
                     fontWeight: 800,
                     borderRadius: '999px',
                     paddingInline: 12,
@@ -356,6 +365,7 @@ export default function ProductDetailPage() {
                 style={{
                   marginTop: 0,
                   marginBottom: '10px',
+                  color: '#0F172A',
                   fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
                   lineHeight: 1.08,
                 }}
@@ -370,13 +380,13 @@ export default function ProductDetailPage() {
                   fontWeight: 800,
                   display: 'block',
                   marginBottom: '16px',
-                  color: '#0B0B0D',
+                  color: '#0F172A',
                 }}
               >
                 ₹{Number(product.price).toLocaleString('en-IN')}
               </Text>
 
-              <Paragraph style={{ color: '#454545', fontSize: '15px', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
+              <Paragraph style={{ color: '#475569', fontSize: '15px', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
                 {product.description}
               </Paragraph>
 
@@ -549,9 +559,9 @@ export default function ProductDetailPage() {
                       fontSize: '15px',
                       fontWeight: 800,
                       borderRadius: '14px',
-                      backgroundColor: '#25D366',
-                      borderColor: '#25D366',
-                      color: '#09090B',
+                      backgroundColor: '#EFF6FF',
+                      borderColor: '#BFDBFE',
+                      color: '#1D4ED8',
                     }}
                   >
                     {isOutOfStock ? 'Out of Stock' : 'Buy Now • Order on WhatsApp →'}
@@ -561,11 +571,11 @@ export default function ProductDetailPage() {
 
               <Space direction="vertical" size={6} style={{ marginTop: '18px', width: '100%' }}>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#09090B', marginRight: 8 }} />
+                  <CheckCircleOutlined style={{ color: '#1D4ED8', marginRight: 8 }} />
                   Instant WhatsApp order — chat to confirm &amp; pay
                 </Text>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#09090B', marginRight: 8 }} />
+                  <CheckCircleOutlined style={{ color: '#1D4ED8', marginRight: 8 }} />
                   Free express shipping across India on all drops
                 </Text>
               </Space>
@@ -597,7 +607,7 @@ export default function ProductDetailPage() {
                       }}
                     >
                       <thead>
-                        <tr style={{ borderBottom: '1px solid #E3E1DA' }}>
+                        <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
                           <th style={{ padding: '8px 6px' }}>Size</th>
                           <th style={{ padding: '8px 6px' }}>Chest (in)</th>
                           <th style={{ padding: '8px 6px' }}>Length (in)</th>
@@ -611,7 +621,7 @@ export default function ProductDetailPage() {
                           ['L', '46"', '29.5"', '22.5"'],
                           ['XL', '48"', '30.5"', '23.5"'],
                         ].map(([s, c, l, sh]) => (
-                          <tr key={s} style={{ borderBottom: '1px solid #F0EEE8' }}>
+                          <tr key={s} style={{ borderBottom: '1px solid #F1F5F9' }}>
                             <td style={{ padding: '8px 6px', fontWeight: 700 }}>{s}</td>
                             <td style={{ padding: '8px 6px' }}>{c}</td>
                             <td style={{ padding: '8px 6px' }}>{l}</td>
@@ -636,7 +646,7 @@ export default function ProductDetailPage() {
               type="link"
               icon={<ArrowLeftOutlined />}
               onClick={() => navigate('/')}
-              style={{ paddingLeft: 0, marginTop: '14px', color: '#151515', fontWeight: 700 }}
+              style={{ paddingLeft: 0, marginTop: '14px', color: '#0F172A', fontWeight: 700 }}
             >
               Back to All Drops
             </Button>

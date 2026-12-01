@@ -84,14 +84,15 @@ export default function TrackOrderPage() {
 
   return (
     <div className="stone-textured-bg" style={{ minHeight: 'calc(100vh - 160px)' }}>
-      {/* Dark Streetwear Header Strip */}
+      {/* Crisp White & Royal Blue Header Strip */}
       <section
         style={{
-          backgroundColor: '#0B0B0D',
-          color: '#FFFFFF',
-          padding: '44px 0 52px',
+          backgroundColor: '#FFFFFF',
+          color: '#0F172A',
+          padding: '44px 0 48px',
           position: 'relative',
           overflow: 'hidden',
+          borderBottom: '1px solid #E2E8F0',
         }}
       >
         <div
@@ -103,8 +104,7 @@ export default function TrackOrderPage() {
             width: '320px',
             height: '320px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(54, 92, 245, 0.32) 0%, transparent 70%)',
-            filter: 'blur(32px)',
+            background: 'radial-gradient(circle, rgba(29, 78, 216, 0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -112,9 +112,9 @@ export default function TrackOrderPage() {
           <span
             style={{
               display: 'inline-block',
-              backgroundColor: 'rgba(204, 255, 0, 0.14)',
-              border: '1px solid rgba(204, 255, 0, 0.45)',
-              color: '#CCFF00',
+              backgroundColor: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              color: '#1D4ED8',
               fontSize: '11px',
               fontWeight: 800,
               letterSpacing: '0.1em',
@@ -128,14 +128,14 @@ export default function TrackOrderPage() {
           <Title
             level={1}
             style={{
-              color: '#FFFFFF',
+              color: '#0F172A',
               margin: '0 0 10px',
               fontSize: 'clamp(1.85rem, 4vw, 2.8rem)',
             }}
           >
             TRACK YOUR DROP
           </Title>
-          <Paragraph style={{ color: 'rgba(255,255,255,0.72)', margin: 0, maxWidth: '540px' }}>
+          <Paragraph style={{ color: '#475569', margin: 0, maxWidth: '540px' }}>
             Enter your Order Ref (e.g. RT-1002) to check confirmation status and live dispatch progress.
           </Paragraph>
         </div>
@@ -146,9 +146,9 @@ export default function TrackOrderPage() {
         <Card
           style={{
             borderRadius: '22px',
-            border: '1px solid #E3E1DA',
+            border: '1px solid #E2E8F0',
             marginBottom: '24px',
-            boxShadow: '0 14px 36px rgba(11, 11, 13, 0.05)',
+            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.05)',
           }}
         >
           <Form
@@ -223,7 +223,7 @@ export default function TrackOrderPage() {
             <Card
               style={{
                 borderRadius: '22px',
-                border: '1px solid #E3E1DA',
+                border: '1px solid #E2E8F0',
               }}
             >
               {/* Top Meta Bar */}
@@ -300,9 +300,9 @@ export default function TrackOrderPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
-                          backgroundColor: '#25D366',
-                          borderColor: '#25D366',
-                          color: '#0B0B0D',
+                          backgroundColor: '#1D4ED8',
+                          borderColor: '#1D4ED8',
+                          color: '#FFFFFF',
                           fontWeight: 800,
                           borderRadius: '12px',
                         }}

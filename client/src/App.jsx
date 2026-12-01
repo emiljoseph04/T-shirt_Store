@@ -45,10 +45,12 @@ function ProtectedAdminRoute({ children }) {
 
 const streetwearTheme = {
   token: {
-    colorPrimary: '#09090B',
-    colorBgLayout: '#F4F3EF',
+    colorPrimary: '#1D4ED8',
+    colorInfo: '#1D4ED8',
+    colorBgLayout: '#FFFFFF',
     colorBgContainer: '#FFFFFF',
-    colorTextBase: '#151515',
+    colorTextBase: '#0F172A',
+    colorBorderSecondary: '#E2E8F0',
     borderRadius: 10,
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
@@ -65,14 +67,14 @@ export default function App() {
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: '#09090B',
+                backgroundColor: '#FFFFFF',
                 maxWidth: '100%',
                 overflowX: 'clip',
               }}
             >
               <Navbar />
               <CartDrawer />
-              <main style={{ flex: 1, backgroundColor: '#F4F3EF' }}>
+              <main style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
                 <Suspense fallback={<RouteLoader />}>
                   <Routes>
                     <Route path="/" element={<HomePage />} />
