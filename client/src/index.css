@@ -916,11 +916,12 @@ img {
 }
 
 .pro-card-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-slate);
   line-height: 1.35;
-  min-height: 2.6rem;
+  min-height: 2.7em;
+  max-height: 2.7em;
   margin: 0 0 10px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -936,8 +937,9 @@ img {
 
   .pro-card-title {
     font-size: 15px;
-    line-height: 1.4;
-    min-height: 2.75rem;
+    line-height: 1.35;
+    min-height: 2.7em;
+    max-height: 2.7em;
     margin-bottom: 12px;
   }
 }
