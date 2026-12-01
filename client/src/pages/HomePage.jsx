@@ -55,10 +55,10 @@ const matchesFilter = (product, filterKey) => {
 };
 
 const LOOKBOOK_FALLBACKS = [
-  { tag: '@arjun.fit', caption: 'Royal Boxy Tee — Bandra, Mumbai', bg: 'linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%)' },
-  { tag: '@kabir_raw', caption: '240 GSM Heavy Drop — Indiranagar, BLR', bg: 'linear-gradient(135deg, #1E293B 0%, #3B82F6 100%)' },
-  { tag: '@rohan.streets', caption: 'Crisp White Oversized Cut — Hauz Khas, DEL', bg: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)' },
-  { tag: '@dev.archive', caption: 'Studio Archive Drop — Koregaon Park, PUN', bg: 'linear-gradient(135deg, #0F172A 0%, #1E40AF 100%)' },
+  { tag: '@arjun.fit', caption: 'Navy Boxy Tee — Bandra, Mumbai', bg: 'linear-gradient(135deg, #081642 0%, #0B1E5B 100%)' },
+  { tag: '@kabir_raw', caption: '240 GSM Heavy Drop — Indiranagar, BLR', bg: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)' },
+  { tag: '@rohan.streets', caption: 'Crisp White Oversized Cut — Hauz Khas, DEL', bg: 'linear-gradient(135deg, #0B1E5B 0%, #1E293B 100%)' },
+  { tag: '@dev.archive', caption: 'Studio Archive Drop — Koregaon Park, PUN', bg: 'linear-gradient(135deg, #0F172A 0%, #0B1E5B 100%)' },
 ];
 
 export default function HomePage() {
@@ -152,11 +152,11 @@ export default function HomePage() {
                         fontSize: '12px',
                         fontWeight: 800,
                         letterSpacing: '0.12em',
-                        color: idx % 2 === 0 ? '#0F172A' : '#1D4ED8',
+                        color: idx % 2 === 0 ? '#0F172A' : '#0B1E5B',
                       }}
                     >
                       <span>{text}</span>
-                      <span style={{ color: '#1D4ED8' }}>•</span>
+                      <span style={{ color: '#0B1E5B' }}>•</span>
                     </span>
                   ))}
                 </div>
@@ -202,7 +202,7 @@ export default function HomePage() {
             <div>
               <Text
                 style={{
-                  color: '#1D4ED8',
+                  color: '#0B1E5B',
                   fontSize: '12px',
                   fontWeight: 800,
                   letterSpacing: '0.1em',
@@ -248,7 +248,7 @@ export default function HomePage() {
                   style={{
                     position: 'relative',
                     border: '1px solid',
-                    borderColor: isActive ? '#1D4ED8' : '#CBD5E1',
+                    borderColor: isActive ? '#0B1E5B' : '#CBD5E1',
                     backgroundColor: isActive ? 'transparent' : '#FFFFFF',
                     color: isActive ? '#FFFFFF' : '#0F172A',
                     padding: '9px 18px',
@@ -267,7 +267,7 @@ export default function HomePage() {
                         position: 'absolute',
                         inset: 0,
                         borderRadius: '999px',
-                        backgroundColor: '#1D4ED8',
+                        backgroundColor: '#0B1E5B',
                         zIndex: 0,
                       }}
                     />
@@ -337,12 +337,11 @@ export default function HomePage() {
                             {primaryImage ? (
                               <>
                                 <img
-                                  src={resolveImageUrl(primaryImage, { width: 600 })}
+                                  src={resolveImageUrl(primaryImage, { width: 800 })}
                                   alt={product.title}
                                   className="pro-card-img-primary"
-                                  loading={isFirstVisible ? 'eager' : 'lazy'}
+                                  loading="lazy"
                                   decoding="async"
-                                  fetchPriority={isFirstVisible ? 'high' : undefined}
                                   onError={(e) => {
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -387,19 +386,19 @@ export default function HomePage() {
                                     ? '1px solid #0F172A'
                                     : isLowStock
                                     ? '1px solid #F59E0B'
-                                    : '1px solid #BFDBFE',
+                                    : '1px solid #C7D2FE',
                                 backgroundColor:
                                   totalStock === 0
                                     ? '#0F172A'
                                     : isLowStock
                                     ? '#FEF3C7'
-                                    : '#EFF6FF',
+                                    : '#F0F4FF',
                                 color:
                                   totalStock === 0
                                     ? '#FFFFFF'
                                     : isLowStock
                                     ? '#B45309'
-                                    : '#1D4ED8',
+                                    : '#0B1E5B',
                               }}
                             >
                               {totalStock === 0
@@ -503,7 +502,7 @@ export default function HomePage() {
           <div style={{ marginBottom: '32px' }}>
             <Text
               style={{
-                color: '#1D4ED8',
+                color: '#0B1E5B',
                 fontSize: '12px',
                 fontWeight: 800,
                 letterSpacing: '0.1em',
@@ -531,8 +530,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '30px',
-                  background: 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%)',
-                  border: '1px solid #BFDBFE',
+                  background: 'linear-gradient(135deg, #F0F4FF 0%, #FFFFFF 100%)',
+                  border: '1px solid #C7D2FE',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -545,7 +544,7 @@ export default function HomePage() {
                       width: '46px',
                       height: '46px',
                       borderRadius: '14px',
-                      backgroundColor: '#1D4ED8',
+                      backgroundColor: '#0B1E5B',
                       color: '#FFFFFF',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -557,7 +556,7 @@ export default function HomePage() {
                   </span>
                   <span
                     style={{
-                      backgroundColor: '#1D4ED8',
+                      backgroundColor: '#0B1E5B',
                       color: '#FFFFFF',
                       fontSize: '11px',
                       fontWeight: 800,
@@ -604,9 +603,9 @@ export default function HomePage() {
                     width: '46px',
                     height: '46px',
                     borderRadius: '14px',
-                    backgroundColor: '#EFF6FF',
-                    border: '1px solid #BFDBFE',
-                    color: '#1D4ED8',
+                    backgroundColor: '#F0F4FF',
+                    border: '1px solid #C7D2FE',
+                    color: '#0B1E5B',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -650,9 +649,9 @@ export default function HomePage() {
                     width: '46px',
                     height: '46px',
                     borderRadius: '14px',
-                    backgroundColor: '#EFF6FF',
-                    border: '1px solid #BFDBFE',
-                    color: '#1D4ED8',
+                    backgroundColor: '#F0F4FF',
+                    border: '1px solid #C7D2FE',
+                    color: '#0B1E5B',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -683,8 +682,8 @@ export default function HomePage() {
                   height: '100%',
                   borderRadius: '24px',
                   padding: '30px',
-                  background: 'linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%)',
-                  border: '1px solid #BFDBFE',
+                  background: 'linear-gradient(135deg, #F8FAFC 0%, #F0F4FF 100%)',
+                  border: '1px solid #C7D2FE',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -697,7 +696,7 @@ export default function HomePage() {
                       width: '46px',
                       height: '46px',
                       borderRadius: '14px',
-                      backgroundColor: '#1D4ED8',
+                      backgroundColor: '#0B1E5B',
                       color: '#FFFFFF',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -707,7 +706,7 @@ export default function HomePage() {
                   >
                     <SafetyCertificateOutlined />
                   </span>
-                  <span style={{ color: '#1D4ED8', fontSize: '12px', fontWeight: 800 }}>
+                  <span style={{ color: '#0B1E5B', fontSize: '12px', fontWeight: 800 }}>
                     <CheckCircleFilled /> CHAT TO CONFIRM &amp; PAY
                   </span>
                 </div>
@@ -742,7 +741,7 @@ export default function HomePage() {
             <div>
               <Text
                 style={{
-                  color: '#1D4ED8',
+                  color: '#0B1E5B',
                   fontSize: '12px',
                   fontWeight: 800,
                   letterSpacing: '0.1em',

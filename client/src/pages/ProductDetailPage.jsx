@@ -274,7 +274,7 @@ export default function ProductDetailPage() {
                     position: 'absolute',
                     top: '16px',
                     left: '16px',
-                    backgroundColor: '#1D4ED8',
+                    backgroundColor: '#0B1E5B',
                     color: '#FFFFFF',
                     fontSize: '11px',
                     fontWeight: 800,
@@ -348,9 +348,9 @@ export default function ProductDetailPage() {
                 </Tag>
                 <Tag
                   style={{
-                    backgroundColor: '#EFF6FF',
-                    color: '#1D4ED8',
-                    borderColor: '#BFDBFE',
+                    backgroundColor: '#F0F4FF',
+                    color: '#0B1E5B',
+                    borderColor: '#C7D2FE',
                     fontWeight: 800,
                     borderRadius: '999px',
                     paddingInline: 12,
@@ -559,9 +559,9 @@ export default function ProductDetailPage() {
                       fontSize: '15px',
                       fontWeight: 800,
                       borderRadius: '14px',
-                      backgroundColor: '#EFF6FF',
-                      borderColor: '#BFDBFE',
-                      color: '#1D4ED8',
+                      backgroundColor: '#F0F4FF',
+                      borderColor: '#C7D2FE',
+                      color: '#0B1E5B',
                     }}
                   >
                     {isOutOfStock ? 'Out of Stock' : 'Buy Now • Order on WhatsApp →'}
@@ -571,11 +571,11 @@ export default function ProductDetailPage() {
 
               <Space direction="vertical" size={6} style={{ marginTop: '18px', width: '100%' }}>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#1D4ED8', marginRight: 8 }} />
+                  <CheckCircleOutlined style={{ color: '#0B1E5B', marginRight: 8 }} />
                   Instant WhatsApp order — chat to confirm &amp; pay
                 </Text>
                 <Text type="secondary" style={{ fontSize: '13px' }}>
-                  <CheckCircleOutlined style={{ color: '#1D4ED8', marginRight: 8 }} />
+                  <CheckCircleOutlined style={{ color: '#0B1E5B', marginRight: 8 }} />
                   Free express shipping across India on all drops
                 </Text>
               </Space>

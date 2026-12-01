@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Drawer, Empty, Input, Modal, Spin, Typography } from 'antd';
 import {
   ArrowRightOutlined,
+  LockOutlined,
   MenuOutlined,
   SearchOutlined,
   ShoppingOutlined,
@@ -19,7 +20,6 @@ const NAV_LINKS = [
   { key: 'oversized', label: 'OVERSIZED', target: '#collection', filter: 'oversized' },
   { key: 'craftsmanship', label: 'CRAFTSMANSHIP', target: '#craftsmanship' },
   { key: 'lookbook', label: 'LOOKBOOK', target: '#lookbook' },
-  { key: 'track', label: 'TRACK ORDER', route: '/track-order' },
 ];
 
 export default function Navbar() {
@@ -29,11 +29,23 @@ export default function Navbar() {
 
   const isCartPage = location.pathname === '/cart';
 
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() =>
+    Boolean(localStorage.getItem('adminToken'))
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [catalog, setCatalog] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
+
+  useEffect(() => {
+    const syncAdminSession = () => {
+      setIsAdminLoggedIn(Boolean(localStorage.getItem('adminToken')));
+    };
+    syncAdminSession();
+    window.addEventListener('storage', syncAdminSession);
+    return () => window.removeEventListener('storage', syncAdminSession);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -135,8 +147,8 @@ export default function Navbar() {
                 width="34"
                 height="34"
                 rx="10"
-                fill="#1D4ED8"
-                stroke="#1E40AF"
+                fill="#0B1E5B"
+                stroke="#081642"
                 strokeWidth="1.5"
               />
               <path d="M6 8H15L18 12V28H6V8Z" fill="rgba(255, 255, 255, 0.14)" />
@@ -152,7 +164,7 @@ export default function Navbar() {
               >
                 RT
               </text>
-              <circle cx="29" cy="7" r="2.5" fill="#BFDBFE" />
+              <circle cx="29" cy="7" r="2.5" fill="#C7D2FE" />
             </svg>
 
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
@@ -176,7 +188,7 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Right: Quick Search + BAG Pill + Mobile Hamburger */}
+          {/* Right: Quick Search + Admin Lock / Dashboard Pill + BAG Pill + Mobile Hamburger */}
           <div className="navbar-actions">
             <motion.button
               type="button"
@@ -191,6 +203,25 @@ export default function Navbar() {
 
             <motion.button
               type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => navigate(isAdminLoggedIn ? '/admin' : '/admin/login')}
+              title="Admin Portal"
+              aria-label="Admin Portal"
+              className="navbar-icon-btn navbar-admin-lock"
+            >
+              <LockOutlined style={{ fontSize: '14px', color: '#0B1E5B' }} />
+            </motion.button>
+
+            {isAdminLoggedIn && (
+              <Link to="/admin" className="navbar-admin-pill">
+                <LockOutlined style={{ fontSize: '11px' }} />
+                <span>Dashboard</span>
+              </Link>
+            )}
+
+            <motion.button
+              type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={openDrawer}
@@ -198,8 +229,8 @@ export default function Navbar() {
               aria-current={isCartPage ? 'page' : undefined}
               className="navbar-bag-btn"
               style={{
-                backgroundColor: isCartPage ? '#EFF6FF' : '#F8FAFC',
-                border: isCartPage ? '1px solid #BFDBFE' : '1px solid #E2E8F0',
+                backgroundColor: isCartPage ? '#F0F4FF' : '#F8FAFC',
+                border: isCartPage ? '1px solid #C7D2FE' : '1px solid #E2E8F0',
               }}
             >
               <ShoppingOutlined style={{ fontSize: '15px', color: '#0F172A' }} />
@@ -209,7 +240,7 @@ export default function Navbar() {
               <Badge
                 count={cartCount}
                 showZero
-                color="#1D4ED8"
+                color="#0B1E5B"
                 style={{
                   color: '#FFFFFF',
                   fontWeight: 800,
@@ -288,7 +319,7 @@ export default function Navbar() {
               }}
             >
               <span>{item.label}</span>
-              <ArrowRightOutlined style={{ color: '#1D4ED8', fontSize: '13px' }} />
+              <ArrowRightOutlined style={{ color: '#0B1E5B', fontSize: '13px' }} />
             </button>
           ))}
 
@@ -300,11 +331,11 @@ export default function Navbar() {
             }}
             style={{
               marginTop: '8px',
-              background: '#EFF6FF',
-              border: '1px solid #BFDBFE',
+              background: '#F0F4FF',
+              border: '1px solid #C7D2FE',
               borderRadius: '14px',
               padding: '14px 16px',
-              color: '#1D4ED8',
+              color: '#0B1E5B',
               fontSize: '14px',
               fontWeight: 700,
               letterSpacing: '0.06em',
@@ -315,7 +346,37 @@ export default function Navbar() {
               cursor: 'pointer',
             }}
           >
-            <SearchOutlined style={{ color: '#1D4ED8' }} /> Search Drops
+            <SearchOutlined style={{ color: '#0B1E5B' }} /> Search Drops
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              navigate(isAdminLoggedIn ? '/admin' : '/admin/login');
+            }}
+            style={{
+              marginTop: '4px',
+              background: isAdminLoggedIn ? '#0B1E5B' : '#FFFFFF',
+              border: isAdminLoggedIn ? '1px solid #0B1E5B' : '1px solid #CBD5E1',
+              borderRadius: '14px',
+              padding: '14px 16px',
+              color: isAdminLoggedIn ? '#FFFFFF' : '#0F172A',
+              fontSize: '14px',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textAlign: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              cursor: 'pointer',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+              <LockOutlined style={{ color: isAdminLoggedIn ? '#FFFFFF' : '#0B1E5B' }} />
+              {isAdminLoggedIn ? 'Admin Dashboard' : 'Store Admin'}
+            </span>
+            <ArrowRightOutlined style={{ color: isAdminLoggedIn ? '#FFFFFF' : '#0B1E5B', fontSize: '13px' }} />
           </button>
         </div>
 
@@ -333,8 +394,8 @@ export default function Navbar() {
               borderRadius: '12px',
               fontWeight: 800,
               height: '46px',
-              backgroundColor: '#1D4ED8',
-              borderColor: '#1D4ED8',
+              backgroundColor: '#0B1E5B',
+              borderColor: '#0B1E5B',
               color: '#FFFFFF',
             }}
           >
@@ -375,7 +436,7 @@ export default function Navbar() {
           >
             <span
               style={{
-                color: '#1D4ED8',
+                color: '#0B1E5B',
                 fontSize: '11px',
                 fontWeight: 800,
                 letterSpacing: '0.1em',
@@ -389,7 +450,7 @@ export default function Navbar() {
           <Input
             autoFocus
             size="large"
-            prefix={<SearchOutlined style={{ color: '#1D4ED8' }} />}
+            prefix={<SearchOutlined style={{ color: '#0B1E5B' }} />}
             placeholder="Search by tee name, boxy, oversized, graphic..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -465,7 +526,7 @@ export default function Navbar() {
                         {product.category || 'T-Shirt'}
                       </Text>
                     </div>
-                    <Text strong style={{ color: '#1D4ED8', fontSize: '15px', flexShrink: 0 }}>
+                    <Text strong style={{ color: '#0B1E5B', fontSize: '15px', flexShrink: 0 }}>
                       ₹{Number(product.price).toLocaleString('en-IN')}
                     </Text>
                   </button>

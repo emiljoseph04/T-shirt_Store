@@ -47,7 +47,7 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'tshirt-store-api' });
+  res.json({ ok: true, status: 'ok', service: 'tshirt-store-api' });
 });
 
 app.use('/api/admin', adminRoutes);

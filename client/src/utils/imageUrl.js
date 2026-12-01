@@ -29,8 +29,8 @@ function optimizeCloudinaryUrl(url, width) {
   }
 
   const transforms = width
-    ? `f_auto,q_auto,c_limit,w_${Math.round(width)}`
-    : 'f_auto,q_auto';
+    ? `f_auto,q_auto,w_${Math.round(width)}`
+    : 'f_auto,q_auto,w_800';
 
   return `${prefix}/image/upload/${transforms}/${rest}`;
 }

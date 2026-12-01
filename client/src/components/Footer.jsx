@@ -86,9 +86,9 @@ export default function Footer() {
               <span>RAWTHREAD</span>
               <span
                 style={{
-                  backgroundColor: '#EFF6FF',
-                  border: '1px solid #BFDBFE',
-                  color: '#1D4ED8',
+                  backgroundColor: '#F0F4FF',
+                  border: '1px solid #C7D2FE',
+                  color: '#0B1E5B',
                   fontSize: '10px',
                   fontWeight: 800,
                   padding: '2px 8px',
@@ -104,18 +104,6 @@ export default function Footer() {
           </div>
 
           <Space size="middle" wrap>
-            <Link
-              to="/track-order"
-              style={{
-                color: '#1D4ED8',
-                paddingInline: '10px',
-                fontWeight: 700,
-                textDecoration: 'none',
-                fontSize: '14px',
-              }}
-            >
-              Track Order
-            </Link>
             <Button
               type="text"
               onClick={() => setActiveModal('contact')}
@@ -137,6 +125,18 @@ export default function Footer() {
             >
               Returns
             </Button>
+            <Link
+              to="/admin"
+              style={{
+                color: '#0B1E5B',
+                paddingInline: '10px',
+                fontWeight: 700,
+                textDecoration: 'none',
+                fontSize: '14px',
+              }}
+            >
+              Admin Portal
+            </Link>
           </Space>
         </div>
 
@@ -154,16 +154,9 @@ export default function Footer() {
           <Text style={{ color: '#64748B', fontSize: '13px' }}>
             © {new Date().getFullYear()} RAWTHREAD Men&apos;s Streetwear. All rights reserved.
           </Text>
-          <Link
-            to="/admin"
-            style={{
-              color: '#64748B',
-              fontSize: '12px',
-              textDecoration: 'none',
-            }}
-          >
-            Admin
-          </Link>
+          <Text style={{ color: '#64748B', fontSize: '12px' }}>
+            Instant WhatsApp Order • India Dispatch
+          </Text>
         </div>
       </div>
 

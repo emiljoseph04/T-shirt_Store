@@ -49,7 +49,7 @@ export default function Hero({ products = [], scrollToSection }) {
             textAlign: 'center',
           }}
         >
-          <SkinOutlined style={{ fontSize: isMobile ? '48px' : '68px', color: '#1D4ED8', marginBottom: '10px' }} />
+          <SkinOutlined style={{ fontSize: isMobile ? '48px' : '68px', color: '#0B1E5B', marginBottom: '10px' }} />
           <Text
             className="font-display"
             style={{ color: '#0F172A', fontSize: isMobile ? '18px' : '24px', fontWeight: 800, letterSpacing: '0.08em' }}
@@ -76,7 +76,7 @@ export default function Hero({ products = [], scrollToSection }) {
         <div style={{ minWidth: 0 }}>
           <span
             style={{
-              color: '#1D4ED8',
+              color: '#0B1E5B',
               fontSize: '10px',
               fontWeight: 800,
               letterSpacing: '0.08em',
@@ -142,7 +142,7 @@ export default function Hero({ products = [], scrollToSection }) {
               <br />
               <span style={{ whiteSpace: 'nowrap' }}>STREETWEAR.</span>
               <br />
-              <span style={{ color: '#1D4ED8' }}>BUILT HEAVY.</span>
+              <span style={{ color: '#0B1E5B' }}>BUILT HEAVY.</span>
             </h1>
 
             <p className="hero-subtitle">

@@ -606,8 +606,8 @@ export default function AdminDashboard() {
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            backgroundColor: '#1D4ED8',
-            borderColor: '#1D4ED8',
+            backgroundColor: '#0B1E5B',
+            borderColor: '#0B1E5B',
             color: '#FFFFFF',
             fontWeight: 700,
           }}

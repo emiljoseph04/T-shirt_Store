@@ -1,12 +1,16 @@
 import api from '../api/axios';
 
-const LIST_CACHE_KEY = 'rawthread:products:list:v1';
+const LIST_CACHE_KEY = 'rawthread_products_cache';
 const DETAIL_CACHE_PREFIX = 'rawthread:products:detail:v1:';
 const FRESH_TTL_MS = 60 * 1000;
 const STALE_TTL_MS = 30 * 60 * 1000;
 
 const memoryCache = new Map();
 const inflightRequests = new Map();
+
+function getStorage(key) {
+  return key === LIST_CACHE_KEY ? localStorage : sessionStorage;
+}
 
 function readStoredEntry(key) {
   const mem = memoryCache.get(key);
@@ -15,14 +19,15 @@ function readStoredEntry(key) {
   }
 
   try {
-    const raw = sessionStorage.getItem(key);
+    const store = getStorage(key);
+    const raw = store.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed.ts !== 'number' || !('data' in parsed)) {
       return null;
     }
     if (Date.now() - parsed.ts >= STALE_TTL_MS) {
-      sessionStorage.removeItem(key);
+      store.removeItem(key);
       return null;
     }
     memoryCache.set(key, parsed);
@@ -36,7 +41,7 @@ function writeStoredEntry(key, data) {
   const entry = { ts: Date.now(), data };
   memoryCache.set(key, entry);
   try {
-    sessionStorage.setItem(key, JSON.stringify(entry));
+    getStorage(key).setItem(key, JSON.stringify(entry));
   } catch {
     // Ignore storage quota / private mode restrictions
   }
@@ -76,7 +81,7 @@ function dedupedFetch(key, requestFn) {
 }
 
 /**
- * Returns immediately cached product list if available (null otherwise).
+ * Returns immediately cached product list from localStorage (`rawthread_products_cache`).
  */
 export function getCachedProducts() {
   const entry = readStoredEntry(LIST_CACHE_KEY);
@@ -146,9 +151,10 @@ export function invalidateProductCache() {
     }
   }
   try {
+    localStorage.removeItem(LIST_CACHE_KEY);
     for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
       const key = sessionStorage.key(i);
-      if (key && (key === LIST_CACHE_KEY || key.startsWith(DETAIL_CACHE_PREFIX))) {
+      if (key && key.startsWith(DETAIL_CACHE_PREFIX)) {
         sessionStorage.removeItem(key);
       }
     }

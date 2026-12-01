@@ -57,9 +57,9 @@ export default function CartDrawer() {
           </span>
           <span
             style={{
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              color: '#1D4ED8',
+              backgroundColor: '#F0F4FF',
+              border: '1px solid #C7D2FE',
+              color: '#0B1E5B',
               borderRadius: '999px',
               padding: '2px 9px',
               fontSize: '12px',
@@ -110,8 +110,8 @@ export default function CartDrawer() {
                     height: '48px',
                     borderRadius: '12px',
                     fontWeight: 800,
-                    backgroundColor: '#1D4ED8',
-                    borderColor: '#1D4ED8',
+                    backgroundColor: '#0B1E5B',
+                    borderColor: '#0B1E5B',
                     color: '#FFFFFF',
                   }}
                 >

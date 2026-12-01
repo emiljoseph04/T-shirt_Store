@@ -11,7 +11,6 @@ import { CartProvider } from './context/CartContext';
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
-const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
@@ -45,8 +44,8 @@ function ProtectedAdminRoute({ children }) {
 
 const streetwearTheme = {
   token: {
-    colorPrimary: '#1D4ED8',
-    colorInfo: '#1D4ED8',
+    colorPrimary: '#0B1E5B',
+    colorInfo: '#0B1E5B',
     colorBgLayout: '#FFFFFF',
     colorBgContainer: '#FFFFFF',
     colorTextBase: '#0F172A',
@@ -81,7 +80,7 @@ export default function App() {
                     <Route path="/product/:id" element={<ProductDetailPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/checkout" element={<CheckoutPage />} />
-                    <Route path="/track-order" element={<TrackOrderPage />} />
+                    <Route path="/track-order" element={<Navigate to="/" replace />} />
                     <Route path="/admin/login" element={<AdminLogin />} />
                     <Route
                       path="/admin"

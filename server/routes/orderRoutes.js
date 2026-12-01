@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import Order from '../models/Order.js';
 import Product, { variantsToSizesObject } from '../models/Product.js';
 import { protectAdmin } from '../middleware/authMiddleware.js';
+import { invalidateProductsMemoryCache } from '../utils/productMemoryCache.js';
 
 const router = express.Router();
 
@@ -294,6 +295,7 @@ router.post('/', protectAdmin, async (req, res) => {
       orderStatus: 'Processing',
     });
 
+    invalidateProductsMemoryCache();
     res.status(201).json(order);
   } catch (error) {
     await restoreStockForItems(deductedItems);
@@ -338,6 +340,7 @@ router.post('/:id/confirm', protectAdmin, async (req, res) => {
     }
 
     const updated = await order.save();
+    invalidateProductsMemoryCache();
     res.json(updated);
   } catch (error) {
     console.error('Confirm order error:', error);
@@ -364,12 +367,14 @@ router.post('/:id/cancel', protectAdmin, async (req, res) => {
     if (order.stockDeducted) {
       await restoreStockForItems(order.items);
       order.stockDeducted = false;
+      invalidateProductsMemoryCache();
     }
 
     order.status = 'Cancelled';
     order.orderStatus = 'Cancelled';
 
     const updated = await order.save();
+    invalidateProductsMemoryCache();
     res.json(updated);
   } catch (error) {
     console.error('Cancel order error:', error);
@@ -480,6 +485,7 @@ router.put('/:id/status', protectAdmin, async (req, res) => {
         if (order.stockDeducted) {
           await restoreStockForItems(order.items);
           order.stockDeducted = false;
+          invalidateProductsMemoryCache();
         }
         order.status = 'Cancelled';
       }
@@ -499,6 +505,7 @@ router.put('/:id/status', protectAdmin, async (req, res) => {
     }
 
     const updated = await order.save();
+    invalidateProductsMemoryCache();
     res.json(updated);
   } catch (error) {
     console.error('Update order status error:', error);

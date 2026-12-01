@@ -101,8 +101,8 @@ export default function DynamicSizeStockEditor({ value = [], onChange }) {
               style={{
                 borderRadius: '8px',
                 fontWeight: 700,
-                backgroundColor: isActive ? '#1D4ED8' : '#FFFFFF',
-                borderColor: isActive ? '#1D4ED8' : '#CBD5E1',
+                backgroundColor: isActive ? '#0B1E5B' : '#FFFFFF',
+                borderColor: isActive ? '#0B1E5B' : '#CBD5E1',
                 color: isActive ? '#FFFFFF' : '#0F172A',
               }}
             >
@@ -162,9 +162,9 @@ export default function DynamicSizeStockEditor({ value = [], onChange }) {
                     style={{
                       margin: 0,
                       fontWeight: 700,
-                      backgroundColor: '#EFF6FF',
-                      borderColor: '#BFDBFE',
-                      color: '#1D4ED8',
+                      backgroundColor: '#F0F4FF',
+                      borderColor: '#C7D2FE',
+                      color: '#0B1E5B',
                     }}
                   >
                     {size}

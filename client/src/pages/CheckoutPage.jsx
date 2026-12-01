@@ -54,9 +54,9 @@ export default function CheckoutPage() {
           <span
             style={{
               display: 'inline-block',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              color: '#1D4ED8',
+              backgroundColor: '#F0F4FF',
+              border: '1px solid #C7D2FE',
+              color: '#0B1E5B',
               fontSize: '11px',
               fontWeight: 800,
               letterSpacing: '0.08em',
@@ -151,8 +151,8 @@ export default function CheckoutPage() {
               fontSize: '16px',
               fontWeight: 800,
               borderRadius: '14px',
-              backgroundColor: '#1D4ED8',
-              borderColor: '#1D4ED8',
+              backgroundColor: '#0B1E5B',
+              borderColor: '#0B1E5B',
               color: '#FFFFFF',
               marginBottom: '12px',
             }}

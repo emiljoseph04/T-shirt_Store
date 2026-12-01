@@ -214,8 +214,8 @@ export default function CartPage() {
                 height: '48px',
                 fontWeight: 800,
                 borderRadius: '12px',
-                backgroundColor: '#1D4ED8',
-                borderColor: '#1D4ED8',
+                backgroundColor: '#0B1E5B',
+                borderColor: '#0B1E5B',
                 color: '#FFFFFF',
               }}
             >

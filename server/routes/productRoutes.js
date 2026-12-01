@@ -4,6 +4,11 @@ import Product, { variantsToSizesObject } from '../models/Product.js';
 import { protectAdmin } from '../middleware/authMiddleware.js';
 import upload from '../middleware/uploadMiddleware.js';
 import { uploadBufferToCloudinary } from '../config/cloudinary.js';
+import {
+  getProductsMemoryCache,
+  invalidateProductsMemoryCache,
+  setProductsMemoryCache,
+} from '../utils/productMemoryCache.js';
 
 const router = express.Router();
 
@@ -97,12 +102,22 @@ const parseExistingImages = (rawExistingImages, fallbackImages) => {
   );
 };
 
-// GET /api/products (Public, cached for fast repeat loads)
+// GET /api/products (Public, 30s in-memory cache + browser SWR)
 router.get('/', async (req, res) => {
   try {
+    const cached = getProductsMemoryCache();
+    if (cached) {
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+      res.set('X-Cache', 'HIT');
+      return res.json(cached);
+    }
+
     const products = await Product.find().sort({ createdAt: -1 }).lean();
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-    res.json(products.map(formatProductResponse));
+    const formatted = products.map(formatProductResponse);
+    setProductsMemoryCache(formatted);
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    res.set('X-Cache', 'MISS');
+    res.json(formatted);
   } catch (error) {
     console.error('Fetch products error:', error);
     res.status(500).json({ message: 'Failed to load products' });
@@ -167,6 +182,7 @@ router.post('/', protectAdmin, upload.array('images', 10), async (req, res) => {
       sizes: normalized.sizes,
     });
 
+    invalidateProductsMemoryCache();
     res.status(201).json(formatProductResponse(product));
   } catch (error) {
     console.error('Create product error:', error);
@@ -246,6 +262,7 @@ router.put('/:id', protectAdmin, upload.array('images', 10), async (req, res) =>
     product.images = mergedImages;
 
     const updated = await product.save();
+    invalidateProductsMemoryCache();
     res.json(formatProductResponse(updated));
   } catch (error) {
     console.error('Update product error:', error);
@@ -265,6 +282,7 @@ router.delete('/:id', protectAdmin, async (req, res) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
+    invalidateProductsMemoryCache();
     res.json({ message: 'Product deleted successfully', id: req.params.id });
   } catch (error) {
     console.error('Delete product error:', error);
